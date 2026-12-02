@@ -1,4 +1,6 @@
+import Link from "next/link";
 import { notFound } from "next/navigation";
+import { ChevronLeft } from "lucide-react";
 import { createAdminClient, createClient } from "@/lib/supabase/server";
 import { ensureDataAuthorization } from "@/lib/booking/data-authorization";
 import { ThemeProvider, type VisualTheme } from "@/components/themes/theme-provider";
@@ -84,9 +86,22 @@ export default async function BookingPage({
       theme={(branding?.visual_theme as VisualTheme) ?? "clinico_moderno"}
       primaryColor={branding?.primary_color}
       secondaryColor={branding?.secondary_color}
-      className="min-h-screen bg-background"
+      fontStyle={branding?.font_style}
+      className="min-h-screen bg-background text-foreground"
     >
-      <div className="mx-auto max-w-xl px-4 py-10">
+      <header className="border-b border-line bg-card">
+        <div className="mx-auto flex max-w-xl items-center gap-3 px-4 py-2 sm:px-6">
+          <Link
+            href={`/c/${slug}`}
+            className="-ml-2 inline-flex min-h-11 items-center gap-1 rounded-control px-2 text-sm font-medium text-muted-foreground hover:text-foreground"
+          >
+            <ChevronLeft className="size-4" aria-hidden />
+            <span className="sr-only">Volver a </span>
+            {clinic.commercial_name}
+          </Link>
+        </div>
+      </header>
+      <main className="mx-auto max-w-xl px-4 pt-6 pb-16 sm:px-6 sm:pt-10">
         <BookingWizard
           clinicSlug={slug}
           clinicId={clinic.id}
@@ -98,7 +113,7 @@ export default async function BookingPage({
           manualTransferInstructions={manualInstructions}
           preselectedProfessionalId={preselectedProfessional}
         />
-      </div>
+      </main>
     </ThemeProvider>
   );
 }
