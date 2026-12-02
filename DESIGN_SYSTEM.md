@@ -1,45 +1,68 @@
-# Sistema de diseño — Mi Consultorio Pro
+# Sistema de diseño de Mi Consultorio Pro
 
-## 1. Principios de diseño
+Dirección vigente desde diciembre de 2026: **«Clínico cálido de precisión»**. Es un producto de salud, así que se ve sereno y exacto (cifras alineadas, estados claros) y a la vez cálido (lienzo marfil, títulos con serifa en lo que ve el paciente). La guía completa y su porqué están en `auditorias/2026-12-02/miconsu/diseno.md` (fuera del repo). Este archivo describe lo que hay en el código.
 
-El brief del producto pide un sistema **premium, cálido y mobile-first** — no una plantilla administrativa genérica. En la práctica esto se traduce en decisiones concretas ya presentes en el código:
+## 1. Principios
 
-- **Premium sin ser frío**: paletas basadas en `oklch()` (percepción de color más uniforme que HSL/RGB), con tonos tierra/verdes/lavandas cálidos en vez de azules corporativos genéricos, según el tema visual elegido.
-- **Cálido**: colores de acento suaves, tipografía legible, mucho espacio en blanco, tarjetas redondeadas (`rounded-xl`/`rounded-2xl`) en vez de bordes cuadrados agresivos.
-- **Mobile-first**: los layouts usan utilidades responsive de Tailwind (`sm:`, `md:`, `lg:`) partiendo del layout de una sola columna; por ejemplo, el stepper de onboarding y las listas de tickets/consultorios colapsan a una sola columna en pantallas pequeñas y se expanden en desktop.
-- **Adaptable por tipo de práctica**: el mismo componente cambia de vocabulario según `practitioner_type` (por ejemplo "sesión" en vez de "cita" para un psicólogo, "consultante" en vez de "paciente" en biosanación/coaching — ver `DEFAULT_LABELS_BY_PRACTITIONER_TYPE` en `lib/auth/roles.ts`), sin cambiar de componente ni de layout.
+- **Una acción principal por pantalla.** En la página pública es «Reservar cita»; en la ficha del paciente, «Agendar cita»; en el panel, «Nueva cita» (siempre visible en la barra lateral y, en celular, en el botón + de la cabecera). WhatsApp siempre es secundario.
+- **Tokens, no valores sueltos.** Colores, radios, sombras, alturas de control y tamaños de texto salen de `app/globals.css`. Si necesitas un valor nuevo, agrégalo como token.
+- **Celular primero.** Todo se verifica a 360, 390, 768, 1024 y 1440 px, sin scroll horizontal. Los controles miden 40 px con mouse y 44 px en pantallas táctiles (`--control-h`, `pointer-coarse:`).
+- **Vocabulario según la práctica.** Por ejemplo, «sesión» en vez de «cita» para psicología (`DEFAULT_LABELS_BY_PRACTITIONER_TYPE` en `lib/auth/roles.ts`).
 
-## 2. Los 5 temas visuales
+## 2. Tokens (`app/globals.css`)
 
-`components/themes/theme-provider.tsx` define el enum `VISUAL_THEMES`, que coincide con el enum `visual_theme` de la base de datos (`clinic_branding.visual_theme`). Cada consultorio elige uno al configurar su marca (paso 2 del onboarding); el componente `<ThemeProvider theme={...}>` coloca un atributo `data-theme` en un contenedor, que activa el bloque de variables CSS correspondiente en `app/globals.css`.
+### Color del producto (`:root` y tema `clinico_moderno`)
 
-| Tema | Uso previsto | Color primario (oklch) | Acento |
-|---|---|---|---|
-| **Clínico Moderno** (`clinico_moderno`) | Consultorios médicos generales/especialistas | Azul-verdoso profundo `oklch(0.4 0.06 220)` | Verde `oklch(0.78 0.1 155)` |
-| **Bienestar Premium** (`bienestar_premium`) | Wellness, spas terapéuticos, nutrición | Verde salvia `oklch(0.62 0.07 135)` | Dorado suave `oklch(0.79 0.1 85)` |
-| **Integrativo** (`integrativo`) | Medicina funcional/integrativa | Verde esmeralda `oklch(0.55 0.11 162)` | Azul profundo `oklch(0.42 0.09 250)` |
-| **Terapéutico Emocional** (`terapeutico_emocional`) | Psicología, psiquiatría, coaching emocional | Púrpura/lavanda `oklch(0.48 0.13 275)` | Lila claro `oklch(0.72 0.08 300)` |
-| **Odontológico Premium** (`odontologico_premium`) | Odontología, ortodoncia | Azul clínico claro `oklch(0.62 0.09 225)` | Menta `oklch(0.83 0.08 165)` |
-| **Personalizado** (`personalizado`) | Cualquier consultorio que quiera su propia marca | Toma `primary_color`/`secondary_color` de `clinic_branding` directamente, sin bloque fijo en CSS | — |
+| Token | Valor | Uso |
+|---|---|---|
+| `--background` | `#f7f7f4` | Lienzo marfil de todas las pantallas |
+| `--card` | `#ffffff` | Tarjetas, barra lateral, controles |
+| `--foreground` | `#14212b` | Texto (tinta) |
+| `--muted-foreground` | `#5c6b77` | Texto secundario |
+| `--primary` / `--primary-hover` / `--primary-soft` | `#1a4f5e` / `#143f4b` / `#e6f0f1` | Petróleo: acción principal, hover, fondos suaves |
+| `--line` / `--line-strong` | `#e3e8ec` / `#7d8c98` | Divisores (decorativos) / bordes de controles (3:1) |
+| `--success`, `--warning`, `--danger`, `--info` (+ `-soft`) | `#1e7a52`, `#a15c07`, `#b42318`, `#1d5fa8` | Estados, siempre texto fuerte sobre su fondo suave |
+| `--gold` / `--gold-soft` | `#8a6420` / `#f6eedd` | Destacados: estrellas, reseña destacada |
+| `--color-whatsapp` | `#25d366` | Solo el botón flotante, con texto tinta |
 
-Cada tema define, además del color primario/secundario, `--accent`, `--ring` y 5 variables `--chart-1` a `--chart-5` para gráficos de reportes consistentes con la identidad visual del consultorio.
+En Tailwind: `bg-primary-soft`, `text-success`, `border-line`, `bg-gold-soft`, etc. Los temas de cada consultorio (`[data-theme]`) solo cambian primario, acento, gráficos y línea; `--primary-soft` y `--primary-hover` se derivan del primario con `color-mix` en un bloque genérico `[data-theme]`, así también funcionan con el tema «personalizado».
 
-Para el tema **Personalizado**, `ThemeProvider` calcula el color de texto de contraste (`contrastTextColor()`, en `lib/utils/contrast-color.ts`) para que el texto sobre el color elegido por el cliente siga siendo legible, sin que el consultorio tenga que elegirlo manualmente.
+### Forma, profundidad y texto
 
-## 3. Componentes UI (shadcn/ui)
+| Token | Valor | Clase |
+|---|---|---|
+| `--radius-control` | 10 px | `rounded-control` (botones, campos) |
+| `--radius-card` | 16 px | `rounded-card` |
+| `--radius-feature` | 20 px | `rounded-feature` (cabeceras, tarjetas destacadas) |
+| `--shadow-card` / `--shadow-pop` | sombras tintadas con la tinta | `shadow-card` / `shadow-pop` |
+| `--control-h` | 2.5rem, 2.75rem en táctil | `h-(--control-h)` |
+| `--text-meta` | 13 px | `text-meta` (metadatos) |
+| `--text-kpi` | 36 px | `text-kpi` (cifras grandes, siempre con `tabular-nums`) |
 
-El proyecto usa [shadcn/ui](https://ui.shadcn.com) sobre Tailwind CSS 4. Componentes presentes hoy en `components/ui/`:
+## 3. Tipografía
 
-`accordion`, `alert`, `avatar`, `badge`, `button`, `calendar`, `card`, `checkbox`, `dialog`, `dropdown-menu`, `input`, `label`, `popover`, `progress`, `select`, `separator`, `sheet`, `skeleton`, `sonner` (notificaciones toast), `switch`, `table`, `tabs`, `textarea`, `tooltip`.
+- **Geist** (sans, `next/font`) para todo el producto. Las cifras van con `tabular-nums`.
+- **Fraunces** (serifa, `next/font/google`, autoalojada: no requiere cambiar la CSP) solo como `font-display` en lo que ve el paciente: títulos de `/c/[slug]`, `/p/[slug]`, el asistente de reserva, el portal y la demo.
+- El consultorio elige en Configuración > Marca entre «Clásica: títulos con serifa» (por defecto) y «Moderna: sin serifa». La segunda pone `data-font="default"`, que cambia `--display-face` a Geist. Nunca definas una variable de fuente que se referencie a sí misma (ver `AGENTS.md`).
 
-Sobre esta base, el proyecto construye patrones propios en `components/patterns/` (empty states, wizards, tarjetas de oportunidad comercial) y las variantes de tema en `components/themes/`. El formulario usa `react-hook-form` + `@hookform/resolvers` + `zod` para validación consistente en cliente, espejada por validación Zod en el borde de las Server Actions.
+## 4. Componentes
 
-## 4. Tipografía y layout
+Base shadcn/ui sobre Tailwind 4 en `components/ui/` (ya con los tokens: botón, input, select, textarea, tabs, calendar en español con celdas de 44 px en táctil). Patrones propios en `components/patterns/`:
 
-Fuente base: **Geist** (vía `next/font`, estándar de Vercel/Next.js). `clinic_branding.font_style` permite en el modelo de datos variar el estilo tipográfico por consultorio (columna presente en el esquema; el catálogo de estilos disponibles se gestiona en la capa de branding).
+- `public-page.tsx`: `PrimaryCta`, `WhatsAppButton`, `RatingSummary`, `VerifiedBadge`, `ServiceRows` y utilidades (`bookingHref`, `formatCop`, `initials`) de las páginas públicas.
+- `review-list.tsx`: reseñas con cita, estrellas en oro y reseña destacada.
+- `dashboard-shell.tsx`: barra lateral agrupada, «Nueva cita», «Ver mi página pública» y la rama móvil con `Sheet` (no la quites).
+- `app/(app)/dashboard/agenda/agenda-grid.tsx`: cuadrícula horas × columnas (profesionales en Día, días en Semana).
+- Estados de cita: `lib/utils/badge-styles.ts` define un color por estado para badges (`APPOINTMENT_STATUS_BADGE_CLASS`) y bloques de la agenda (`APPOINTMENT_STATUS_BLOCK_CLASS`): pendiente ámbar, confirmada petróleo, en curso azul, completada verde, cancelada o no asistió rojo.
 
-Los layouts autenticados (`/dashboard`, `/admin`) siguen el patrón: header con contexto + navegación lateral colapsable en mobile + contenido principal en tarjetas (`Card`) con `rounded-2xl`, sombra suave (`shadow-sm`) y bordes discretos — visible por ejemplo en `app/onboarding/layout.tsx` y en las páginas de `/admin`.
+## 5. Los temas visuales
 
-## 5. Accesibilidad y contraste
+`components/themes/theme-provider.tsx` pone `data-theme` en un contenedor (enum `visual_theme` de `clinic_branding`). Primarios medidos con texto blanco: clínico moderno `#1a4f5e` 9,04:1; bienestar `oklch(0.47 0.07 135)` 6,27:1; integrativo `oklch(0.5 0.11 162)` 5,35:1; terapéutico `oklch(0.48 0.13 275)` 6,38:1; odontológico `oklch(0.5 0.09 225)` 5,52:1. «Personalizado» toma `primary_color` de la base y calcula el texto con `contrastTextColor()` (`lib/utils/contrast-color.ts`).
 
-Cada bloque de tema define explícitamente `-foreground` para primario, secundario y acento (`--primary-foreground`, `--secondary-foreground`, `--accent-foreground`), evitando que un color de marca oscuro o claro rompa la legibilidad del texto. El tema "Personalizado" calcula el contraste dinámicamente en vez de asumir un valor fijo, precisamente porque el color lo elige el cliente y no se puede garantizar de antemano.
+## 6. Accesibilidad
+
+- Contraste AA medido (tabla completa en `rediseno.md` de la auditoría): gris secundario 5,49:1 sobre blanco y 4,84:1 sobre `muted`; estados sobre su fondo suave entre 4,64 y 5,75:1; tinta sobre el verde de WhatsApp 8,26:1.
+- Foco visible global: `:focus-visible` con contorno de 2 px en `--ring`.
+- `prefers-reduced-motion` desactiva animaciones y transiciones.
+- Íconos de solo ícono llevan `aria-label`; los filtros de la agenda tienen nombre accesible.
+- Cada pantalla tocada pasa axe sin violaciones a 390 y 1440 px.
