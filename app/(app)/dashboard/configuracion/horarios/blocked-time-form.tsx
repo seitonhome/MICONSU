@@ -35,7 +35,7 @@ export function BlockedTimeForm({
       </p>
 
       {blockedTimes.length > 0 && (
-        <ul className="divide-y divide-black/[0.06] overflow-hidden rounded-[16px] border border-black/[0.07] bg-card">
+        <ul className="divide-y divide-line overflow-hidden rounded-card border border-line bg-card">
           {blockedTimes.map((bt) => (
             <li key={bt.id} className="flex items-center justify-between px-4 py-3">
               <p className="text-sm">

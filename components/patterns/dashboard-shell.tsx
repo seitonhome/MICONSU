@@ -173,7 +173,7 @@ function NavLinks({
         if (items.length === 0) return null;
         return (
           <div key={group.label}>
-            <p className="px-3 pb-1 text-[11px] font-semibold tracking-wide text-muted-foreground uppercase">
+            <p className="px-3 pb-1 text-xs font-semibold tracking-wide text-muted-foreground uppercase">
               {group.label}
             </p>
             <div className="space-y-1">
@@ -277,7 +277,7 @@ export function DashboardShell({
               <img src={logoUrl} alt={clinicName} className="size-8 shrink-0 rounded-lg object-cover" />
             )}
             <div className="min-w-0">
-              <p className="text-[11px] font-medium uppercase tracking-wide text-muted-foreground">Mi Consultorio Pro</p>
+              <p className="text-xs font-medium uppercase tracking-wide text-muted-foreground">Mi Consultorio Pro</p>
               <p className="truncate text-base font-semibold">{clinicName}</p>
             </div>
           </div>

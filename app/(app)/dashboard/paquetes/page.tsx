@@ -75,7 +75,7 @@ export default async function PaquetesPage() {
           </p>
         </div>
       ) : (
-        <ul className="divide-y divide-black/[0.06] overflow-hidden rounded-[16px] border border-black/[0.07] bg-card">
+        <ul className="divide-y divide-line overflow-hidden rounded-card border border-line bg-card">
           {packages.map((pkg) => {
             const progressPct = Math.min(100, Math.round((pkg.sessions_used / pkg.total_sessions) * 100));
             const isComplete = pkg.sessions_used >= pkg.total_sessions;
@@ -83,7 +83,7 @@ export default async function PaquetesPage() {
               <li key={pkg.id} className="flex items-center justify-between gap-4 px-5 py-4">
                 <div className="min-w-0 flex-1">
                   <div className="flex items-center gap-2">
-                    <p className="truncate text-[13.5px] font-semibold text-foreground/90">{pkg.name}</p>
+                    <p className="truncate text-sm font-semibold text-foreground/90">{pkg.name}</p>
                     <Badge variant="outline" className={STATUS_BADGE_CLASS[pkg.status]}>{STATUS_LABELS[pkg.status]}</Badge>
                   </div>
                   <p className="mt-0.5 text-xs text-muted-foreground">

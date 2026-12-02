@@ -72,7 +72,7 @@ export default async function RecursosPage() {
           </p>
         </div>
       ) : (
-        <ul className="divide-y divide-black/[0.06] overflow-hidden rounded-[16px] border border-black/[0.07] bg-card">
+        <ul className="divide-y divide-line overflow-hidden rounded-card border border-line bg-card">
           {resourcesWithUrls.map((r) => (
             <li key={r.id} className="flex items-center justify-between gap-4 px-5 py-4">
               <div className="min-w-0 flex-1">
@@ -82,12 +82,12 @@ export default async function RecursosPage() {
                       href={r.signedUrl}
                       target="_blank"
                       rel="noreferrer"
-                      className="truncate text-[13.5px] font-semibold text-foreground/90 underline-offset-2 hover:underline"
+                      className="truncate text-sm font-semibold text-foreground/90 underline-offset-2 hover:underline"
                     >
                       {r.title}
                     </a>
                   ) : (
-                    <p className="truncate text-[13.5px] font-semibold text-foreground/90">{r.title}</p>
+                    <p className="truncate text-sm font-semibold text-foreground/90">{r.title}</p>
                   )}
                   <Badge variant="outline" className={BADGE_PRIMARY}>{TYPE_LABELS[r.resource_type]}</Badge>
                 </div>

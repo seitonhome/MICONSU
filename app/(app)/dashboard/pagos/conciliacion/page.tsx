@@ -73,14 +73,14 @@ export default async function ConciliacionPage() {
           <p className="font-medium">No tienes pagos pendientes por confirmar.</p>
         </div>
       ) : (
-        <ul className="divide-y divide-black/[0.06] overflow-hidden rounded-[16px] border border-black/[0.07] bg-card">
+        <ul className="divide-y divide-line overflow-hidden rounded-card border border-line bg-card">
           {intentsWithProofUrls.map(({ intent, proofs: intentProofs }) => {
             const provider = intent.payment_provider_id ? providerById.get(intent.payment_provider_id) : null;
             return (
               <li key={intent.id} className="flex items-center justify-between gap-4 px-5 py-4">
                 <div className="min-w-0 space-y-1">
                   <div className="flex flex-wrap items-center gap-2">
-                    <p className="text-[13.5px] font-semibold text-foreground/90">{patientById.get(intent.patient_id) ?? "Paciente"}</p>
+                    <p className="text-sm font-semibold text-foreground/90">{patientById.get(intent.patient_id) ?? "Paciente"}</p>
                     <Badge variant="outline" className={PAYMENT_STATUS_BADGE_CLASS[intent.status] ?? BADGE_OUTLINE}>
                       {PAYMENT_STATUS_LABELS[intent.status]}
                     </Badge>
@@ -115,7 +115,7 @@ export default async function ConciliacionPage() {
                       )}
                     </div>
                   ) : (
-                    <p className="text-xs text-muted-foreground/70">Sin comprobante adjunto.</p>
+                    <p className="text-xs text-muted-foreground">Sin comprobante adjunto.</p>
                   )}
                 </div>
                 <ReconciliationRowActions id={intent.id} />

@@ -96,7 +96,7 @@ export default async function ReportesPage() {
       </div>
 
       <div className="grid gap-6 lg:grid-cols-2">
-        <Card className="rounded-[16px] border-black/[0.07]">
+        <Card className="rounded-card border-line">
           <CardHeader>
             <div className="flex items-center justify-between">
               <div>
@@ -119,7 +119,7 @@ export default async function ReportesPage() {
           </CardContent>
         </Card>
 
-        <Card className="rounded-[16px] border-black/[0.07]">
+        <Card className="rounded-card border-line">
           <CardHeader>
             <div className="flex items-center justify-between">
               <div>
@@ -141,7 +141,7 @@ export default async function ReportesPage() {
           </CardContent>
         </Card>
 
-        <Card className="rounded-[16px] border-black/[0.07]">
+        <Card className="rounded-card border-line">
           <CardHeader>
             <CardTitle>Pacientes nuevos por mes</CardTitle>
             <CardDescription>Registrados automáticamente al reservar o manualmente.</CardDescription>
@@ -154,7 +154,7 @@ export default async function ReportesPage() {
           </CardContent>
         </Card>
 
-        <Card className="rounded-[16px] border-black/[0.07]">
+        <Card className="rounded-card border-line">
           <CardHeader>
             <CardTitle>Servicios más reservados</CardTitle>
             <CardDescription>Últimos {MONTHS_BACK} meses.</CardDescription>

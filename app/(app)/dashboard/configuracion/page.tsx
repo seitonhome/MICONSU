@@ -49,13 +49,13 @@ export default async function ConfiguracionPage() {
       <div className="grid gap-4 sm:grid-cols-2 lg:grid-cols-3">
         {SETTINGS_LINKS.map((item) => (
           <Link key={item.href} href={item.href}>
-            <Card className="h-full rounded-[16px] border-black/[0.07] transition-colors hover:border-primary/30">
+            <Card className="h-full rounded-card border-line transition-colors hover:border-primary/30">
               <CardHeader>
-                <div className="flex size-9 items-center justify-center rounded-[10px] bg-secondary">
+                <div className="flex size-9 items-center justify-center rounded-control bg-secondary">
                   <item.icon className="size-[18px] text-primary" strokeWidth={1.7} />
                 </div>
-                <CardTitle className="mt-2.5 text-[14.5px] font-bold">{item.title}</CardTitle>
-                <CardDescription className="text-[12.5px]">{item.description}</CardDescription>
+                <CardTitle className="mt-2.5 text-base font-bold">{item.title}</CardTitle>
+                <CardDescription className="text-meta">{item.description}</CardDescription>
               </CardHeader>
               <CardContent />
             </Card>

@@ -61,14 +61,14 @@ export default async function ServiciosPage() {
         <ServiceDialog categories={cats} professionals={pros} />
       </div>
 
-      <div className="rounded-[16px] border border-black/[0.07] bg-card p-4">
+      <div className="rounded-card border border-line bg-card p-4">
         <CategoryForm />
         {cats.length > 0 && (
           <ul className="mt-4 flex flex-wrap gap-2">
             {cats.map((c) => (
               <li key={c.id}>
                 <form action={deleteCategory.bind(null, c.id)} className="inline-flex">
-                  <Badge variant="outline" className="gap-1.5 border-black/[0.14] pr-1 text-muted-foreground">
+                  <Badge variant="outline" className="gap-1.5 border-line-strong/50 pr-1 text-muted-foreground">
                     {c.name}
                     <ConfirmSubmitButton
                       confirmMessage={`¿Eliminar la categoría "${c.name}"? Los servicios no se eliminan, solo quedan sin categoría.`}
@@ -139,12 +139,12 @@ function ServiceGroup({
 }) {
   return (
     <div>
-      <h2 className="mb-3 text-[11px] font-bold tracking-wider text-muted-foreground/80 uppercase">{title}</h2>
-      <ul className="divide-y divide-black/[0.06] overflow-hidden rounded-[16px] border border-black/[0.07] bg-card">
+      <h2 className="mb-3 text-xs font-bold tracking-wider text-muted-foreground uppercase">{title}</h2>
+      <ul className="divide-y divide-line overflow-hidden rounded-card border border-line bg-card">
         {services.map((s) => (
           <li key={s.id} className="flex items-center justify-between gap-4 px-5 py-4">
             <div className="min-w-0">
-              <p className="truncate text-[13.5px] font-semibold text-foreground/90">{s.name}</p>
+              <p className="truncate text-sm font-semibold text-foreground/90">{s.name}</p>
               <p className="text-xs text-muted-foreground">
                 {s.duration_minutes} min ·{" "}
                 {s.price > 0 ? `$${Number(s.price).toLocaleString("es-CO")}` : "Sin costo"} ·{" "}

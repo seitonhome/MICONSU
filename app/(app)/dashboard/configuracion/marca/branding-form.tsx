@@ -8,7 +8,7 @@ import { Button } from "@/components/ui/button";
 import {
   VISUAL_THEMES,
   VISUAL_THEME_LABELS,
-  FONT_STYLES,
+  PICKABLE_FONT_STYLES,
   FONT_STYLE_LABELS,
   type VisualTheme,
   type FontStyle,
@@ -27,7 +27,7 @@ export function BrandingForm({
 }) {
   const [state, formAction, isPending] = useActionState(updateClinicBranding, initialState);
   const [theme, setTheme] = useState<VisualTheme>((branding?.visual_theme as VisualTheme) ?? "clinico_moderno");
-  const [fontStyle, setFontStyle] = useState<FontStyle>((branding?.font_style as FontStyle) ?? "default");
+  const [fontStyle, setFontStyle] = useState<FontStyle>(branding?.font_style === "mono" ? "mono" : "default");
   const [logoPreview, setLogoPreview] = useState<string | null>(branding?.logo_url ?? null);
   const [coverPreview, setCoverPreview] = useState<string | null>(branding?.cover_image_url ?? null);
   const [photoPreview, setPhotoPreview] = useState<string | null>(branding?.professional_photo_url ?? null);
@@ -150,8 +150,8 @@ export function BrandingForm({
 
       <div className="space-y-3">
         <Label>Estilo tipográfico</Label>
-        <div className="grid gap-3 sm:grid-cols-3">
-          {FONT_STYLES.map((f) => (
+        <div className="grid gap-3 sm:grid-cols-2">
+          {PICKABLE_FONT_STYLES.map((f) => (
             <button
               type="button"
               key={f}
@@ -159,11 +159,10 @@ export function BrandingForm({
               className={cn(
                 "rounded-xl border-2 p-3 text-left transition-colors",
                 fontStyle === f ? "border-primary" : "border-border",
-                f === "serif" && "font-serif",
-                f === "mono" && "font-mono",
               )}
             >
-              <p className="text-sm font-medium">{FONT_STYLE_LABELS[f]}</p>
+              <p className={cn("text-lg", f === "default" ? "font-display font-semibold" : "font-semibold")}>Consultorio Aurora</p>
+              <p className="mt-1 text-sm text-muted-foreground">{FONT_STYLE_LABELS[f]}</p>
             </button>
           ))}
         </div>

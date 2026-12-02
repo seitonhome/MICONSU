@@ -130,11 +130,11 @@ export default async function PatientDetailPage({ params }: { params: Promise<{ 
           {!appointments || appointments.length === 0 ? (
             <p className="text-sm text-muted-foreground">Sin citas todavía.</p>
           ) : (
-            <ul className="divide-y divide-black/[0.06] overflow-hidden rounded-[16px] border border-black/[0.07] bg-card">
+            <ul className="divide-y divide-line overflow-hidden rounded-card border border-line bg-card">
               {appointments.map((a) => (
                 <li key={a.id} className="flex items-center justify-between gap-4 px-5 py-4">
                   <div>
-                    <p className="text-[13.5px] font-semibold text-foreground/90">{serviceById.get(a.service_id) ?? "Servicio"}</p>
+                    <p className="text-sm font-semibold text-foreground/90">{serviceById.get(a.service_id) ?? "Servicio"}</p>
                     <p className="text-xs text-muted-foreground">
                       {new Date(a.starts_at).toLocaleString("es-CO")} · {professionalById.get(a.professional_id) ?? "Profesional"}
                     </p>
@@ -152,11 +152,11 @@ export default async function PatientDetailPage({ params }: { params: Promise<{ 
           {!paymentIntents || paymentIntents.length === 0 ? (
             <p className="text-sm text-muted-foreground">Sin pagos registrados.</p>
           ) : (
-            <ul className="divide-y divide-black/[0.06] overflow-hidden rounded-[16px] border border-black/[0.07] bg-card">
+            <ul className="divide-y divide-line overflow-hidden rounded-card border border-line bg-card">
               {paymentIntents.map((pi) => (
                 <li key={pi.id} className="flex items-center justify-between gap-4 px-5 py-4">
                   <div>
-                    <p className="text-[13.5px] font-semibold text-foreground/90">${Number(pi.amount).toLocaleString("es-CO")}</p>
+                    <p className="text-sm font-semibold text-foreground/90">${Number(pi.amount).toLocaleString("es-CO")}</p>
                     <p className="text-xs text-muted-foreground">
                       {pi.kind === "deposit" ? "Anticipo" : "Pago completo"} · {new Date(pi.created_at).toLocaleDateString("es-CO", { timeZone: "America/Bogota" })}
                     </p>
@@ -174,11 +174,11 @@ export default async function PatientDetailPage({ params }: { params: Promise<{ 
           {!consentRecords || consentRecords.length === 0 ? (
             <p className="text-sm text-muted-foreground">Sin consentimientos registrados.</p>
           ) : (
-            <ul className="divide-y divide-black/[0.06] overflow-hidden rounded-[16px] border border-black/[0.07] bg-card">
+            <ul className="divide-y divide-line overflow-hidden rounded-card border border-line bg-card">
               {consentRecords.map((c) => (
                 <li key={c.id} className="flex items-center justify-between gap-2 px-5 py-4">
                   <div>
-                    <p className="text-[13.5px] font-semibold text-foreground/90">{consentDocById.get(c.document_id) ?? "Documento"}</p>
+                    <p className="text-sm font-semibold text-foreground/90">{consentDocById.get(c.document_id) ?? "Documento"}</p>
                     <p className="text-xs text-muted-foreground">
                       Aceptado el {new Date(c.accepted_at).toLocaleString("es-CO")} (v{c.document_version})
                     </p>

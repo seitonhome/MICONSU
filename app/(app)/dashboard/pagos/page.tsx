@@ -60,7 +60,7 @@ export default async function PagosPage() {
         </Button>
       </div>
 
-      <Card className="rounded-[16px] border-black/[0.07]">
+      <Card className="rounded-card border-line">
         <CardHeader>
           <CardTitle>Transferencia bancaria</CardTitle>
           <CardDescription>El paciente transfiere y tu equipo confirma el pago manualmente.</CardDescription>
@@ -79,7 +79,7 @@ export default async function PagosPage() {
         </CardContent>
       </Card>
 
-      <Card className="rounded-[16px] border-black/[0.07]">
+      <Card className="rounded-card border-line">
         <CardHeader>
           <CardTitle>Pago presencial</CardTitle>
           <CardDescription>El paciente paga al llegar a su cita.</CardDescription>
@@ -92,7 +92,7 @@ export default async function PagosPage() {
         </CardContent>
       </Card>
 
-      <Card className="rounded-[16px] border-black/[0.07]">
+      <Card className="rounded-card border-line">
         <CardHeader>
           <CardTitle>Wompi</CardTitle>
           <CardDescription>Pagos automáticos con tarjeta, PSE y más.</CardDescription>
@@ -109,7 +109,7 @@ export default async function PagosPage() {
         </CardContent>
       </Card>
 
-      <Card className="rounded-[16px] border-black/[0.07]">
+      <Card className="rounded-card border-line">
         <CardHeader>
           <CardTitle>Mercado Pago</CardTitle>
           <CardDescription>Pagos automáticos con tarjeta y otros medios locales.</CardDescription>
@@ -126,7 +126,7 @@ export default async function PagosPage() {
         </CardContent>
       </Card>
 
-      <Card className="rounded-[16px] border-black/[0.07]">
+      <Card className="rounded-card border-line">
         <CardHeader>
           <CardTitle>ePayco</CardTitle>
           <CardDescription>Pagos automáticos con tarjeta, PSE y efectivo.</CardDescription>
@@ -143,7 +143,7 @@ export default async function PagosPage() {
         </CardContent>
       </Card>
 
-      <Card className="rounded-[16px] border-black/[0.07]">
+      <Card className="rounded-card border-line">
         <CardHeader>
           <CardTitle>Link externo de pago</CardTitle>
           <CardDescription>¿Ya tienes un link de cobro en otra plataforma? Pégalo aquí.</CardDescription>
@@ -159,7 +159,7 @@ export default async function PagosPage() {
         </CardContent>
       </Card>
 
-      <Card className={cn("rounded-[16px] border-black/[0.07]", "opacity-60")}>
+      <Card className={cn("rounded-card border-line", "opacity-60")}>
         <CardHeader>
           <CardTitle>PayU, Bold, PlaceToPay</CardTitle>
           <CardDescription>Arquitectura preparada — disponibles próximamente.</CardDescription>

@@ -213,10 +213,10 @@ function OpportunityCard({
   children?: React.ReactNode;
 }) {
   const content = (
-    <div className="h-full rounded-[16px] border border-black/[0.07] bg-card p-5 transition-colors hover:border-primary/30">
-      <p className="text-[14.5px] font-bold text-foreground/90">{title}</p>
-      <p className="mt-1 text-[12.5px] text-muted-foreground">{description}</p>
-      {children && <ul className="mt-2.5 space-y-1 text-[12.5px] text-muted-foreground">{children}</ul>}
+    <div className="h-full rounded-card border border-line bg-card p-5 transition-colors hover:border-primary/30">
+      <p className="text-base font-bold text-foreground/90">{title}</p>
+      <p className="mt-1 text-meta text-muted-foreground">{description}</p>
+      {children && <ul className="mt-2.5 space-y-1 text-meta text-muted-foreground">{children}</ul>}
     </div>
   );
   return href ? <Link href={href}>{content}</Link> : content;

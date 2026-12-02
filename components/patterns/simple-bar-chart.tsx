@@ -30,7 +30,7 @@ export function SimpleBarChart({
               className="w-full rounded-t-md"
               style={{ height: barHeight, background: `var(${colorVar})` }}
             />
-            <span className="text-[11px] text-muted-foreground">{d.label}</span>
+            <span className="text-xs text-muted-foreground">{d.label}</span>
           </div>
         );
       })}

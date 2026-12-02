@@ -49,7 +49,7 @@ export default async function SoportePage() {
       </div>
 
       <div className="grid gap-4 sm:grid-cols-2">
-        <Card className="rounded-[16px] border-black/[0.07]">
+        <Card className="rounded-card border-line">
           <CardHeader>
             <CardTitle>Licencia</CardTitle>
             <CardDescription>
@@ -71,7 +71,7 @@ export default async function SoportePage() {
           )}
         </Card>
 
-        <Card className="rounded-[16px] border-black/[0.07]">
+        <Card className="rounded-card border-line">
           <CardHeader>
             <CardTitle>Plan Continuidad Clínica</CardTitle>
             <CardDescription>
@@ -97,14 +97,14 @@ export default async function SoportePage() {
           <p className="mt-1 text-sm text-muted-foreground">Crea uno si necesitas ayuda con tu consultorio.</p>
         </div>
       ) : (
-        <ul className="divide-y divide-black/[0.06] overflow-hidden rounded-[16px] border border-black/[0.07] bg-card">
+        <ul className="divide-y divide-line overflow-hidden rounded-card border border-line bg-card">
           {tickets.map((t) => {
             const currentStatus = seitonUpdates.get(t.id) ?? t.status;
             return (
               <li key={t.id}>
                 <Link href={`/dashboard/soporte/${t.id}`} className="flex items-center justify-between gap-4 px-5 py-4 hover:bg-muted/40">
                   <div className="min-w-0">
-                    <p className="truncate text-[13.5px] font-semibold text-foreground/90">{t.subject}</p>
+                    <p className="truncate text-sm font-semibold text-foreground/90">{t.subject}</p>
                     <p className="text-xs text-muted-foreground">
                       {SUPPORT_TICKET_PRIORITY_LABELS[t.priority]} · {new Date(t.created_at).toLocaleDateString("es-CO", { timeZone: "America/Bogota" })}
                     </p>

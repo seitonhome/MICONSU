@@ -24,21 +24,19 @@ export const VISUAL_THEME_LABELS: Record<VisualTheme, string> = {
 export const FONT_STYLES = ["default", "serif", "mono"] as const;
 export type FontStyle = (typeof FONT_STYLES)[number];
 
+/**
+ * Lo que se ofrece al consultorio. El texto siempre va en Geist; solo cambian
+ * los titulares de las páginas públicas. "serif" es un valor heredado que
+ * equivale a "default"; "mono" ya no pone la página en monoespaciada: deja
+ * los titulares en Geist.
+ */
+export const PICKABLE_FONT_STYLES = ["default", "mono"] as const satisfies readonly FontStyle[];
+
 export const FONT_STYLE_LABELS: Record<FontStyle, string> = {
-  default: "Estándar (Geist)",
-  serif: "Elegante (serif)",
-  mono: "Técnico (monoespaciada)",
+  default: "Clásica: títulos con serifa",
+  serif: "Clásica: títulos con serifa",
+  mono: "Moderna: sin serifa",
 };
-
-const FONT_STYLE_CLASSNAMES: Record<FontStyle, string> = {
-  default: "",
-  serif: "font-serif",
-  mono: "font-mono",
-};
-
-function isFontStyle(value: string | null | undefined): value is FontStyle {
-  return (FONT_STYLES as readonly string[]).includes(value ?? "");
-}
 
 /**
  * Coloca data-theme en un contenedor para activar las variables CSS del tema
@@ -74,10 +72,11 @@ export function ThemeProvider({
     }
   }
 
-  const fontClassName = isFontStyle(fontStyle) ? FONT_STYLE_CLASSNAMES[fontStyle] : "";
+  // data-font="default" (ver globals.css) pone --font-display en Geist.
+  const sansTitles = fontStyle === "mono";
 
   return (
-    <div data-theme={theme} style={customStyle} className={[className, fontClassName].filter(Boolean).join(" ")}>
+    <div data-theme={theme} data-font={sansTitles ? "default" : undefined} style={customStyle} className={className}>
       {children}
     </div>
   );

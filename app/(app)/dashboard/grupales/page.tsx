@@ -70,7 +70,7 @@ export default async function GrupalesPage() {
           </p>
         </div>
       ) : (
-        <ul className="divide-y divide-black/[0.06] overflow-hidden rounded-[16px] border border-black/[0.07] bg-card">
+        <ul className="divide-y divide-line overflow-hidden rounded-card border border-line bg-card">
           {sessions.map((s) => {
             const attendees = attendeeCountBySession.get(s.id) ?? 0;
             return (
@@ -81,7 +81,7 @@ export default async function GrupalesPage() {
                 >
                   <div className="min-w-0 flex-1">
                     <div className="flex items-center gap-2">
-                      <p className="truncate text-[13.5px] font-semibold text-foreground/90">{s.name}</p>
+                      <p className="truncate text-sm font-semibold text-foreground/90">{s.name}</p>
                       <Badge variant="outline" className={STATUS_BADGE_CLASS[s.status]}>{STATUS_LABELS[s.status]}</Badge>
                     </div>
                     <p className="mt-0.5 text-xs text-muted-foreground">

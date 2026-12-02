@@ -71,7 +71,7 @@ export default async function PacientesPage({
           </p>
         </div>
       ) : (
-        <ul className="divide-y divide-black/[0.06] overflow-hidden rounded-[16px] border border-black/[0.07] bg-card">
+        <ul className="divide-y divide-line overflow-hidden rounded-card border border-line bg-card">
           {patients.map((p) => (
             <li key={p.id}>
               <Link
@@ -84,7 +84,7 @@ export default async function PacientesPage({
                   </AvatarFallback>
                 </Avatar>
                 <div className="min-w-0 flex-1">
-                  <p className="truncate text-[13.5px] font-semibold text-foreground/90">{p.full_name}</p>
+                  <p className="truncate text-sm font-semibold text-foreground/90">{p.full_name}</p>
                   <p className="truncate text-xs text-muted-foreground">
                     {p.document_number
                       ? `${DOCUMENT_TYPE_LABELS[p.document_type ?? ""] ?? p.document_type ?? "Doc."} ${p.document_number}`

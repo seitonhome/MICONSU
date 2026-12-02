@@ -46,11 +46,11 @@ export default async function ProfesionalesPage() {
           </p>
         </div>
       ) : (
-        <ul className="divide-y divide-black/[0.06] overflow-hidden rounded-[16px] border border-black/[0.07] bg-card">
+        <ul className="divide-y divide-line overflow-hidden rounded-card border border-line bg-card">
           {professionals.map((p) => (
             <li key={p.id} className="flex items-center justify-between gap-4 px-5 py-4">
               <div className="min-w-0">
-                <p className="truncate text-[13.5px] font-semibold text-foreground/90">{p.full_name}</p>
+                <p className="truncate text-sm font-semibold text-foreground/90">{p.full_name}</p>
                 <p className="text-xs text-muted-foreground">
                   {PRACTITIONER_TYPE_LABELS[p.practitioner_type]}
                   {p.specialty_label ? ` · ${p.specialty_label}` : ""}

@@ -88,7 +88,7 @@ export default async function GroupSessionDetailPage({ params }: { params: Promi
           <p className="mt-3 font-medium">Nadie se ha inscrito todavía.</p>
         </div>
       ) : (
-        <ul className="divide-y divide-black/[0.06] overflow-hidden rounded-[16px] border border-black/[0.07] bg-card">
+        <ul className="divide-y divide-line overflow-hidden rounded-card border border-line bg-card">
           {attendees.map((a) => (
             <AttendeeRow
               key={a.id}

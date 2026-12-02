@@ -20,7 +20,7 @@ export default async function NewPasswordPage() {
       theme="clinico_moderno"
       className="flex min-h-screen items-center justify-center bg-gradient-to-b from-secondary/70 to-background px-4"
     >
-      <main className="w-full max-w-[380px] rounded-[20px] border border-black/[0.07] bg-card/95 p-9 shadow-[0_20px_60px_-24px_rgba(20,40,60,0.25)] backdrop-blur-md">
+      <main className="w-full max-w-[380px] rounded-feature border border-line bg-card/95 p-9 shadow-pop backdrop-blur-md">
         <h1 className="mb-6 text-center text-lg font-bold text-foreground">Crea tu contraseña nueva</h1>
         {user ? (
           <NewPasswordForm />

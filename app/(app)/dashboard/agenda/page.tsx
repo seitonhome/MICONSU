@@ -158,7 +158,7 @@ export default async function AgendaPage({
           </p>
         </div>
       ) : (
-        <ul className="divide-y divide-black/[0.06] overflow-hidden rounded-[16px] border border-black/[0.07] bg-card">
+        <ul className="divide-y divide-line overflow-hidden rounded-card border border-line bg-card">
           {appointments.map((appt) => {
             const professional = professionalById.get(appt.professional_id);
             const service = serviceById.get(appt.service_id);
@@ -179,13 +179,13 @@ export default async function AgendaPage({
               <li key={appt.id} className="flex items-center justify-between gap-4 px-5 py-4">
                 <div className="min-w-0">
                   <div className="flex items-center gap-2.5">
-                    <span className="w-16 shrink-0 text-[13.5px] font-bold tabular-nums text-foreground/90">{time}</span>
-                    <p className="truncate text-[13.5px] font-semibold text-foreground/90">{patient?.full_name ?? "Paciente"}</p>
+                    <span className="w-16 shrink-0 text-sm font-bold tabular-nums text-foreground/90">{time}</span>
+                    <p className="truncate text-sm font-semibold text-foreground/90">{patient?.full_name ?? "Paciente"}</p>
                     <Badge variant="outline" className={APPOINTMENT_STATUS_BADGE_CLASS[appt.status] ?? BADGE_OUTLINE}>
                       {APPOINTMENT_STATUS_LABELS[appt.status]}
                     </Badge>
                   </div>
-                  <p className="mt-1 ml-[74px] text-[12.5px] text-muted-foreground">
+                  <p className="mt-1 ml-[74px] text-meta text-muted-foreground">
                     {service?.name ?? "Servicio"} · {professional?.full_name ?? "Profesional"} ·{" "}
                     {appt.modality === "virtual" ? "Virtual" : "Presencial"}
                   </p>

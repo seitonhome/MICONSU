@@ -78,7 +78,7 @@ export default async function ListaEsperaPage() {
       </div>
 
       {cancellationsWithMatches.length > 0 && (
-        <div className="rounded-[16px] border border-dashed border-black/[0.12] p-4">
+        <div className="rounded-card border border-dashed border-line-strong/50 p-4">
           <div className="mb-2 flex items-center gap-2 text-sm font-semibold text-foreground/90">
             <CalendarX2 className="size-4 text-primary" />
             Cupos recién liberados
@@ -110,12 +110,12 @@ export default async function ListaEsperaPage() {
           </p>
         </div>
       ) : (
-        <ul className="divide-y divide-black/[0.06] overflow-hidden rounded-[16px] border border-black/[0.07] bg-card">
+        <ul className="divide-y divide-line overflow-hidden rounded-card border border-line bg-card">
           {entries.map((entry) => (
             <li key={entry.id} className="flex items-center justify-between gap-4 px-5 py-4">
               <div className="min-w-0">
                 <div className="flex items-center gap-2">
-                  <p className="truncate text-[13.5px] font-semibold text-foreground/90">
+                  <p className="truncate text-sm font-semibold text-foreground/90">
                     {patientById.get(entry.patient_id)?.full_name ?? "Paciente"}
                   </p>
                   <Badge variant="outline" className={entry.status === "notified" ? BADGE_PRIMARY : BADGE_OUTLINE}>

@@ -209,16 +209,16 @@ export default async function DashboardPage() {
     <div className="space-y-8">
       <div className="flex flex-wrap items-start justify-between gap-5">
         <div>
-          <p className="text-[12.5px] font-semibold text-muted-foreground capitalize">{todayLabel}</p>
-          <h1 className="mt-1.5 text-[28px] font-extrabold tracking-tight text-foreground">Hola, {firstName}</h1>
-          <p className="mt-1.5 text-[14.5px] text-muted-foreground">Este es el estado de tu consultorio hoy.</p>
+          <p className="text-meta font-semibold text-muted-foreground capitalize">{todayLabel}</p>
+          <h1 className="mt-1.5 text-[1.75rem] font-extrabold tracking-tight text-foreground">Hola, {firstName}</h1>
+          <p className="mt-1.5 text-base text-muted-foreground">Este es el estado de tu consultorio hoy.</p>
         </div>
         <div className="flex gap-2.5">
-          <Button variant="outline" className="rounded-[10px]" render={<Link href="/dashboard/oportunidades" />}>
+          <Button variant="outline" className="rounded-control" render={<Link href="/dashboard/oportunidades" />}>
             <Lightbulb className="size-4" />
             Oportunidades
           </Button>
-          <Button variant="outline" className="rounded-[10px]" render={<Link href="/dashboard/reportes" />}>
+          <Button variant="outline" className="rounded-control" render={<Link href="/dashboard/reportes" />}>
             <BarChart3 className="size-4" />
             Reportes
           </Button>
@@ -231,27 +231,27 @@ export default async function DashboardPage() {
       <div className="grid grid-cols-1 gap-5 md:grid-cols-12">
         <Card
           className={cn(
-            "rounded-[20px] border-black/[0.06] p-6 shadow-[0_1px_2px_rgba(20,40,60,0.04),0_10px_28px_-16px_rgba(20,40,60,0.16)]",
+            "rounded-feature border-line p-6 shadow-card",
             canSeeFinancials ? "md:col-span-5" : "md:col-span-8",
           )}
         >
           <div className="flex items-center justify-between">
             <div className="flex items-center gap-3">
-              <div className="flex size-[38px] shrink-0 items-center justify-center rounded-[11px] bg-secondary">
+              <div className="flex size-[38px] shrink-0 items-center justify-center rounded-control bg-secondary">
                 <CalendarDays className="size-[19px] text-primary" strokeWidth={1.7} />
               </div>
               <p className="text-sm font-semibold text-foreground/90">Agenda de hoy</p>
             </div>
-            <Link href="/dashboard/agenda" className="text-[12.5px] font-semibold text-primary hover:underline">
+            <Link href="/dashboard/agenda" className="text-meta font-semibold text-primary hover:underline">
               Ver agenda →
             </Link>
           </div>
 
           <div className="mt-4.5">
-            <p className="text-[38px] leading-none font-extrabold text-foreground">
+            <p className="text-kpi leading-none font-extrabold text-foreground">
               {todayCount ?? 0} <span className="text-base font-semibold text-muted-foreground">citas hoy</span>
             </p>
-            <p className="mt-2 text-[13.5px] text-muted-foreground">
+            <p className="mt-2 text-sm text-muted-foreground">
               {nextAppointment ? (
                 <>
                   Tu próxima cita es a las{" "}
@@ -267,14 +267,14 @@ export default async function DashboardPage() {
           </div>
 
           {todayAppointments && todayAppointments.length > 0 && (
-            <div className="mt-1 flex flex-col gap-2.5 border-t border-black/[0.06] pt-3">
+            <div className="mt-1 flex flex-col gap-2.5 border-t border-line pt-3">
               {todayAppointments.map((a, i) => (
                 <div key={a.id} className="flex items-center gap-3">
                   <span className={cn("size-1.5 shrink-0 rounded-full", AGENDA_DOT_COLORS[i % AGENDA_DOT_COLORS.length])} />
-                  <span className="w-14 text-[13px] font-semibold text-foreground/90">
+                  <span className="w-14 text-meta font-semibold text-foreground/90">
                     {new Date(a.starts_at).toLocaleTimeString("es-CO", { timeZone: "America/Bogota", hour: "2-digit", minute: "2-digit" })}
                   </span>
-                  <span className="truncate text-[13px] text-muted-foreground">{serviceNameById.get(a.service_id) ?? "Servicio"}</span>
+                  <span className="truncate text-meta text-muted-foreground">{serviceNameById.get(a.service_id) ?? "Servicio"}</span>
                 </div>
               ))}
             </div>
@@ -282,10 +282,10 @@ export default async function DashboardPage() {
         </Card>
 
         {canSeeFinancials && (
-          <Card className="rounded-[20px] border-black/[0.06] p-6 shadow-[0_1px_2px_rgba(20,40,60,0.04),0_10px_28px_-16px_rgba(20,40,60,0.16)] md:col-span-4">
+          <Card className="rounded-feature border-line p-6 shadow-card md:col-span-4">
             <div className="flex items-center justify-between">
               <div className="flex items-center gap-3">
-                <div className="flex size-[38px] shrink-0 items-center justify-center rounded-[11px] bg-secondary">
+                <div className="flex size-[38px] shrink-0 items-center justify-center rounded-control bg-secondary">
                   <Wallet className="size-[19px] text-primary" strokeWidth={1.7} />
                 </div>
                 <p className="text-sm font-semibold text-foreground/90">Ingresos del mes</p>
@@ -293,7 +293,7 @@ export default async function DashboardPage() {
               {revenueChangePct !== null && (
                 <Badge
                   variant="secondary"
-                  className="rounded-full border-transparent bg-accent/[0.28] px-2.5 py-0.5 text-[11.5px] font-bold text-accent-foreground"
+                  className="rounded-full border-transparent bg-accent/[0.28] px-2.5 py-0.5 text-xs font-bold text-accent-foreground"
                 >
                   {revenueChangePct >= 0 ? "+" : ""}
                   {revenueChangePct}%
@@ -301,7 +301,7 @@ export default async function DashboardPage() {
               )}
             </div>
 
-            <p className="mt-4 text-[30px] font-extrabold tracking-tight text-foreground">
+            <p className="mt-4 text-3xl font-extrabold tracking-tight text-foreground">
               ${monthRevenue.toLocaleString("es-CO")}
             </p>
 
@@ -315,7 +315,7 @@ export default async function DashboardPage() {
               ))}
             </div>
 
-            <p className="mt-4 text-[12.5px] text-muted-foreground">
+            <p className="mt-4 text-meta text-muted-foreground">
               {pendingPaymentsCount && pendingPaymentsCount > 0 ? (
                 <>
                   <Link href="/dashboard/pagos/conciliacion" className="font-semibold text-primary hover:underline">
@@ -331,13 +331,13 @@ export default async function DashboardPage() {
         )}
 
         <Link href="/dashboard/pacientes" className={canSeeFinancials ? "md:col-span-3" : "md:col-span-4"}>
-          <Card className="h-full justify-between rounded-[20px] border-black/[0.06] p-[22px] shadow-[0_1px_2px_rgba(20,40,60,0.04),0_10px_28px_-16px_rgba(20,40,60,0.16)] transition-shadow hover:shadow-[0_1px_2px_rgba(20,40,60,0.06),0_14px_32px_-16px_rgba(20,40,60,0.22)]">
-            <div className="flex size-[38px] items-center justify-center rounded-[11px] bg-accent/[0.22]">
+          <Card className="h-full justify-between rounded-feature border-line p-[22px] shadow-card transition-shadow hover:shadow-card">
+            <div className="flex size-[38px] items-center justify-center rounded-control bg-accent/[0.22]">
               <UserPlus className="size-[19px] text-accent-foreground" strokeWidth={1.7} />
             </div>
             <div className="mt-3.5">
-              <p className="text-[30px] font-extrabold text-foreground">{newPatientsCount ?? 0}</p>
-              <p className="mt-1 text-[13px] text-muted-foreground">pacientes nuevos este mes</p>
+              <p className="text-3xl font-extrabold text-foreground">{newPatientsCount ?? 0}</p>
+              <p className="mt-1 text-meta text-muted-foreground">pacientes nuevos este mes</p>
             </div>
           </Card>
         </Link>
@@ -347,21 +347,21 @@ export default async function DashboardPage() {
       <div className="flex flex-wrap gap-4">
         {compactStats.map((stat) => (
           <Link key={stat.label} href={stat.href} className="min-w-[190px] flex-1">
-            <Card className="h-full gap-2.5 rounded-[16px] border-black/[0.06] p-[18px] shadow-none transition-colors hover:border-primary/30">
+            <Card className="h-full gap-2.5 rounded-card border-line p-[18px] shadow-none transition-colors hover:border-primary/30">
               <stat.icon className="size-[18px] text-primary" strokeWidth={1.6} />
-              <p className="text-[22px] font-extrabold text-foreground">{stat.value}</p>
-              <p className="text-[12.5px] text-muted-foreground">{stat.label}</p>
+              <p className="text-2xl font-extrabold text-foreground">{stat.value}</p>
+              <p className="text-meta text-muted-foreground">{stat.label}</p>
             </Card>
           </Link>
         ))}
 
         <Link href="/dashboard/soporte" className="min-w-[230px] flex-[1.4]">
-          <Card className="h-full flex-row items-center gap-3.5 rounded-[16px] border-black/[0.06] p-[18px] shadow-none transition-colors hover:border-primary/30">
-            <div className="flex size-9 shrink-0 items-center justify-center rounded-[10px] bg-accent/[0.22]">
+          <Card className="h-full flex-row items-center gap-3.5 rounded-card border-line p-[18px] shadow-none transition-colors hover:border-primary/30">
+            <div className="flex size-9 shrink-0 items-center justify-center rounded-control bg-accent/[0.22]">
               <ShieldCheck className="size-[18px] text-accent-foreground" strokeWidth={1.6} />
             </div>
             <div className="min-w-0">
-              <p className="truncate text-[13.5px] font-semibold text-foreground/90">
+              <p className="truncate text-sm font-semibold text-foreground/90">
                 {lastBackup ? "Último respaldo correcto" : "Aún no hay backups registrados"}
               </p>
               <p className="mt-0.5 text-xs text-muted-foreground">

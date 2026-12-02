@@ -43,7 +43,7 @@ export default function AyudaPage() {
             </div>
           ))}
 
-          <div className="flex items-center gap-3 rounded-[16px] border border-black/[0.07] bg-secondary/40 p-4">
+          <div className="flex items-center gap-3 rounded-card border border-line bg-secondary/40 p-4">
             <MessageCircle className="size-5 shrink-0 text-primary" />
             <div className="min-w-0 flex-1 text-sm">
               <p className="font-semibold text-foreground/90">¿No encontraste lo que buscabas?</p>
