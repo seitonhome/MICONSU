@@ -4,7 +4,7 @@ Lee esto primero, siempre. Es el punto de entrada; los `.md` de la raíz y `docs
 
 ## Qué es este producto
 
-SaaS multi-tenant para consultorios de salud/bienestar (agenda, pacientes, pagos, consentimientos, módulo clínico) — Next.js 15 App Router + Supabase (Postgres/Auth/Storage), desplegado en Vercel. Se vende como **un solo plan anual de $39 USD, todo incluido** (sin niveles que el cliente elija) vía Hotmart, con activación **self_register**: el comprador recibe un correo con link a `/register`, crea su cuenta y `create_clinic_and_assign_owner()` le otorga automáticamente licencia + todos los módulos + soporte por 1 año. No hay códigos de activación.
+SaaS multi-tenant para consultorios de salud/bienestar (agenda, pacientes, pagos, consentimientos, módulo clínico) — Next.js 15 App Router + Supabase (Postgres/Auth/Storage), desplegado en Vercel. Se vende como **un solo plan anual de $39 USD, todo incluido** (sin niveles que el cliente elija) vía Hotmart, con activación **self_register**: el webhook de Hotmart (seiton) pide un token de un solo uso a `/api/admin/purchase-token` y el comprador recibe un correo con `/register?t=<token>` (sin token válido, `/register` no deja crear nada; desde 2026-12-02), crea su cuenta y `create_clinic_and_assign_owner()` le otorga automáticamente licencia + todos los módulos + soporte por 1 año. No hay códigos de activación.
 
 **Dos repos separados, sin base de datos ni stack en común:**
 - **Este repo** (`C:\Users\cesar\miconsu`) — la aplicación real (Supabase).
@@ -25,7 +25,9 @@ Por eso:
 - **El CLI de Supabase (`supabase db push`, `gen types`) no puede conectar desde esta red — bloqueo IPv6 confirmado, no hipotético.** No pierdas tiempo reintentando `supabase link`/`db push`; ve directo al **workaround**: concatenar `supabase/migrations/*.sql` (en orden por timestamp) + `supabase/seed/*.sql` y pegarlos en el **SQL Editor** del dashboard de Supabase. Así se aplicó el esquema completo y así se aplican los cambios nuevos.
 - `lib/supabase/types.ts` es **escrito a mano**, no generado por el CLI, por la misma razón — mantenlo sincronizado manualmente si cambias el esquema.
 - No hay forma de saber desde el código solo si una migración ya está aplicada en la base de datos real — **pregunta al usuario o pide que confirme en el SQL Editor** antes de asumirlo, en vez de adivinar.
-- Un trigger de seguridad (`prevent_self_privilege_escalation`) bloqueó el registro de consultorios nuevos hasta el fix del 2026-08-04 (migración `20260804120000`) — si algo similar vuelve a fallar con el mensaje "No puedes modificar tu propio rol o consultorio", ya se corrigió una vez; revisa esa migración antes de reintroducir el bug.
+- El trigger `prevent_self_privilege_escalation` se reescribió el 2026-12-02 (migración `20261202100000`): bloquea todo cambio de rol o consultorio salvo que la función lo marque con `set_config('app.privileged', 'on', true)` (lo hace `create_clinic_and_assign_owner`), lo haga un super_admin, o un dueño mueva a su personal entre roles de staff. Si una función nueva necesita asignar rol, usa ese mismo mecanismo; no relajes el trigger.
+- Superadmin = fila en `platform_admins` (lista blanca). El rol en `profiles` solo no da acceso.
+- Migraciones de diciembre 2026 aún **sin aplicar** (producción pausada): orden y consultas en `docs/aplicar-migraciones-2026-12.md`; decisiones en `docs/decisions.md`. `npm test` corre las pruebas de `tests/`.
 
 ## Estructura real (no la del plan original)
 
@@ -45,8 +47,10 @@ Por eso:
 
 - **`app/globals.css`**: `--font-sans` estuvo definida como `var(--font-sans)` (circular) en vez de `var(--font-geist-sans)` — toda la app caía al serif por defecto del navegador. Si tocas variables de fuente/tema, verifica que no vuelvan a autorreferenciarse.
 - El sidebar del dashboard estuvo **oculto por completo en móvil** (`hidden md:flex`, sin alternativa) hasta el 2026-08-05 — ahora hay header + `Sheet` mobile en `dashboard-shell.tsx`. Si rediseñas la navegación, no quites la rama móvil.
-- No había `loading.tsx`/`error.tsx`/`not-found.tsx` en ninguna ruta — ahora existen a nivel raíz, `(app)` y `(superadmin)`. Mantenlos si reestructuras esos segmentos.
-- `/register` no verifica compra alguna (cualquiera que llegue ahí obtiene un consultorio con licencia completa) — por diseño, solo se llega vía el correo de Hotmart. **No vuelvas a exponer un link público hacia `/register`** desde `/login`, la demo, u otra página pública sin verificación.
+- No había `loading.tsx`/`error.tsx`/`not-found.tsx` en ninguna ruta — ahora existen a nivel raíz (`error`/`not-found`), `portal` (`loading`), `(app)` y `(superadmin)`. Mantenlos si reestructuras esos segmentos.
+- `/register` exige un token de compra (`purchase_tokens`, un solo uso, ligado al correo del comprador). Aun así, no pongas enlaces públicos hacia `/register`.
+- Las fechas se construyen con `bogotaDateTime()` y se muestran con `timeZone: "America/Bogota"` (`lib/utils/timezone.ts`): el servidor de Vercel corre en UTC. No uses `new Date("YYYY-MM-DDTHH:mm")` sin zona.
+- El `loading.tsx` raíz se movió a `app/portal/`: un loading por encima de `/c/[slug]` hacía que las páginas inexistentes respondieran 200 en vez de 404.
 
 ## Dónde está cada cosa (el resto de los docs ya son confiables)
 

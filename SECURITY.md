@@ -10,7 +10,8 @@ Las políticas RLS de todas las tablas dependen de cuatro funciones `security de
 
 - `public.current_clinic_id()` — devuelve el `clinic_id` del usuario autenticado (leído de `profiles`).
 - `public.current_role()` — devuelve el rol (`app_role`) del usuario autenticado.
-- `public.is_super_admin()` — `true` si el rol es `super_admin` (acceso transversal a todas las clínicas).
+- `public.is_super_admin()` — `true` solo si el usuario está en la lista blanca `platform_admins` con rol `super_admin` (desde 2026-12-02; el rol en `profiles` ya no basta). `current_role()` devuelve `patient` a quien diga ser `super_admin`/`support_agent` sin estar en esa lista.
+- `prevent_self_privilege_escalation` (trigger en `profiles`): nadie cambia su rol ni su `clinic_id`; solo el sistema (`app.privileged`), un super_admin, o un dueño moviendo a su personal entre roles de staff. `handle_new_user` siempre crea `patient` sin consultorio: los metadatos del registro no deciden nada.
 - `public.current_professional_id()` — devuelve el `id` en `professionals` vinculado al perfil autenticado, usado para restringir a un profesional a sus propios pacientes/citas/pagos.
 
 Toda tabla operativa exige `clinic_id = current_clinic_id()` (o `is_super_admin()`) en sus políticas. Ejemplos verificables en las migraciones: `clinics`, `professionals`, `patients`, `payment_intents`, `payments`, `consent_records`, `support_tickets`, `licenses`, `enabled_modules`, `notification_logs`, `backup_logs`.
@@ -82,9 +83,11 @@ Adicionalmente existen registros de auditoría específicos de dominio:
 
 ## 7. Validación de webhooks de pago
 
-Cada implementación de `PaymentProvider` expone `validateWebhookSignature()`. Para Wompi (`lib/payments/providers/wompi.ts`), la firma se valida con SHA-256 sobre las propiedades declaradas por el evento + timestamp + `eventsSecret`, replicando el esquema documentado de Wompi. Los eventos se deduplican por `(provider_key, external_event_id)` con un índice único en `payment_webhooks`, para evitar procesar el mismo webhook dos veces.
+Cada implementación de `PaymentProvider` expone `validateWebhookSignature()`. Para Wompi (`lib/payments/providers/wompi.ts`), la firma se valida con SHA-256 sobre las propiedades declaradas por el evento + timestamp + `eventsSecret`, replicando el esquema documentado de Wompi. Los eventos se deduplican por `(provider_key, external_event_id)` con un índice único en `payment_webhooks`; el id es `transacción:estado`. Desde 2026-12-02 (`lib/payments/apply-webhook.ts`): Wompi y Mercado Pago rechazan si no hay secreto configurado; secretos comparados en tiempo constante; monto, moneda y referencia deben coincidir con el `payment_intent` (si no, `manual_review`); Mercado Pago y ePayco consultan el pago a la API del proveedor; las transiciones de estado son condicionales (un pago aprobado no vuelve a rechazado).
 
 ## 8. Rate limiting
+
+Desde 2026-12-02 el límite **falla cerrado**: si la base no responde, se rechaza la petición con un mensaje de conexión. Login, portal, registro, recuperar contraseña y reserva pública aceptan además Cloudflare Turnstile cuando existen `NEXT_PUBLIC_TURNSTILE_SITE_KEY` y `TURNSTILE_SECRET_KEY`.
 
 Implementado con un contador propio en Postgres (`rate_limit_attempts`, evaluado desde `lib/security/rate-limit.ts`), sin dependencias externas — cada llamada cuenta intentos por clave (IP, email, o combinación) en una ventana de tiempo y bloquea si se supera el máximo:
 

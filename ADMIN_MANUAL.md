@@ -1,6 +1,6 @@
 # Manual del panel superadmin — Mi Consultorio Pro
 
-Este manual es para el equipo que opera Mi Consultorio Pro como producto (rol `super_admin`), no para los consultorios clientes. El panel vive en `/admin` y solo es accesible con ese rol (`is_super_admin()` en RLS, verificado en cada tabla administrativa).
+Este manual es para el equipo que opera Mi Consultorio Pro como producto (rol `super_admin`), no para los consultorios clientes. El panel vive en `/admin` y solo es accesible para quien esté en la lista blanca `platform_admins` (`is_super_admin()` en RLS). Tener `role = super_admin` en `profiles` ya no basta. Para dar o quitar acceso, inserta o borra la fila en `platform_admins` desde el SQL Editor (ver `docs/aplicar-migraciones-2026-12.md`).
 
 ## 1. Resumen (`/admin`)
 
