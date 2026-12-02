@@ -39,7 +39,7 @@ export function AppointmentActions({ id, status }: { id: string; status: Status 
   return (
     <>
       <DropdownMenu>
-        <DropdownMenuTrigger render={<Button variant="ghost" size="icon" disabled={isPending} />}>
+        <DropdownMenuTrigger render={<Button variant="ghost" size="icon" aria-label="Acciones de la cita" disabled={isPending} />}>
           <MoreVertical className="size-4" />
         </DropdownMenuTrigger>
         <DropdownMenuContent>

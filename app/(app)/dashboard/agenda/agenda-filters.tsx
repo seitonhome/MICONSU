@@ -1,6 +1,6 @@
 "use client";
 
-import { useRouter } from "next/navigation";
+import { useRouter, useSearchParams } from "next/navigation";
 import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from "@/components/ui/select";
 import { Input } from "@/components/ui/input";
 import { APPOINTMENT_STATUS_LABELS } from "@/lib/domain/labels";
@@ -26,6 +26,7 @@ export function AgendaFilters({
   patients: Patient[];
 }) {
   const router = useRouter();
+  const search = useSearchParams();
 
   function updateParams(next: { date?: string; professional?: string; patient?: string; status?: string }) {
     const params = new URLSearchParams();
@@ -37,6 +38,8 @@ export function AgendaFilters({
     if (nextPatient) params.set("patient", nextPatient);
     const nextStatus = next.status ?? status;
     if (nextStatus) params.set("status", nextStatus);
+    const view = search.get("view");
+    if (view) params.set("view", view);
     router.push(`/dashboard/agenda?${params.toString()}`);
   }
 
@@ -44,6 +47,7 @@ export function AgendaFilters({
     <div className="flex flex-wrap items-center gap-3">
       <Input
         type="date"
+        aria-label="Fecha"
         value={date}
         onChange={(e) => updateParams({ date: e.target.value })}
         className="w-auto"
@@ -52,7 +56,7 @@ export function AgendaFilters({
         value={professionalId || "all"}
         onValueChange={(value) => updateParams({ professional: value === "all" ? "" : String(value) })}
       >
-        <SelectTrigger className="w-auto">
+        <SelectTrigger className="w-auto" aria-label="Filtrar por profesional">
           <SelectValue placeholder="Todos los profesionales">
             {(value: string) =>
               value === "all" ? "Todos los profesionales" : professionals.find((p) => p.id === value)?.full_name ?? value
@@ -72,7 +76,7 @@ export function AgendaFilters({
         value={patientId || "all"}
         onValueChange={(value) => updateParams({ patient: value === "all" ? "" : String(value) })}
       >
-        <SelectTrigger className="w-auto">
+        <SelectTrigger className="w-auto" aria-label="Filtrar por paciente">
           <SelectValue placeholder="Todos los pacientes">
             {(value: string) =>
               value === "all" ? "Todos los pacientes" : patients.find((p) => p.id === value)?.full_name ?? value
@@ -92,7 +96,7 @@ export function AgendaFilters({
         value={status || "all"}
         onValueChange={(value) => updateParams({ status: value === "all" ? "" : String(value) })}
       >
-        <SelectTrigger className="w-auto">
+        <SelectTrigger className="w-auto" aria-label="Filtrar por estado">
           <SelectValue placeholder="Todos los estados">
             {(value: string) =>
               value === "all" ? "Todos los estados" : APPOINTMENT_STATUS_LABELS[value as Status] ?? value

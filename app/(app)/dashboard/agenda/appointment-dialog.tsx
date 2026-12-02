@@ -30,14 +30,21 @@ export function AppointmentDialog({
   patients,
   locations,
   defaultDate,
+  defaultTime,
+  defaultProfessionalId,
+  defaultOpen = false,
 }: {
   professionals: Professional[];
   services: Service[];
   patients: Patient[];
   locations: Location[];
   defaultDate: string;
+  defaultTime?: string;
+  defaultProfessionalId?: string;
+  /** Abre el diálogo al cargar (?nueva=1 desde el botón global o un hueco de la cuadrícula). */
+  defaultOpen?: boolean;
 }) {
-  const [open, setOpen] = useState(false);
+  const [open, setOpen] = useState(defaultOpen);
   const [state, formAction, isPending] = useActionState(createAppointment, initialState);
   const [patientMode, setPatientMode] = useState<"existing" | "quick">(patients.length > 0 ? "existing" : "quick");
 
@@ -61,7 +68,7 @@ export function AppointmentDialog({
           <div className="grid gap-4 sm:grid-cols-2">
             <div className="space-y-2">
               <Label htmlFor="professional_id">Profesional</Label>
-              <Select name="professional_id" defaultValue={professionals[0]?.id}>
+              <Select name="professional_id" defaultValue={defaultProfessionalId ?? professionals[0]?.id}>
                 <SelectTrigger id="professional_id" className="w-full">
                   <SelectValue>
                     {(value: string) => professionals.find((p) => p.id === value)?.full_name ?? value}
@@ -102,7 +109,7 @@ export function AppointmentDialog({
             </div>
             <div className="space-y-2">
               <Label htmlFor="time">Hora</Label>
-              <Input id="time" name="time" type="time" required />
+              <Input id="time" name="time" type="time" defaultValue={defaultTime} required />
             </div>
             <div className="space-y-2">
               <Label htmlFor="modality">Modalidad</Label>
