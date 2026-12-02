@@ -36,9 +36,10 @@ export default async function DemoVerticalPage({ params }: { params: Promise<{ v
 
   if (!profile) {
     return (
-      <main className="flex min-h-screen flex-col items-center justify-center gap-4 px-4 text-center">
-        <h1 className="text-2xl font-semibold">
-          La demo de {VERTICAL_LABELS[vertical] ?? vertical} está en camino
+      <main className="flex min-h-screen flex-col items-center justify-center gap-4 bg-background px-4 text-center">
+        <p className="text-meta font-medium text-muted-foreground">Mi Consultorio Pro</p>
+        <h1 className="max-w-lg font-display text-3xl font-semibold tracking-tight text-balance text-foreground">
+          La demo para {VERTICAL_LABELS[vertical]?.toLowerCase() ?? "esta especialidad"} está en camino
         </h1>
         <p className="max-w-md text-muted-foreground">
           {vertical === "alternativa"
@@ -48,13 +49,14 @@ export default async function DemoVerticalPage({ params }: { params: Promise<{ v
         <div className="flex w-full max-w-md flex-col gap-3 sm:w-auto sm:max-w-none sm:flex-row">
           {/* Sin enlace a sí misma: si la demo de alternativa tampoco existe, no se muestra. */}
           {vertical !== "alternativa" && (
-            <Button className="h-11 whitespace-normal" render={<Link href="/demo/alternativa" />}>
+            <Button size="lg" className="whitespace-normal" render={<Link href="/demo/alternativa" />}>
               Ver demo de medicina alternativa
             </Button>
           )}
           <Button
             variant="outline"
-            className="h-11 whitespace-normal"
+            size="lg"
+            className="whitespace-normal"
             render={<a href="https://pay.hotmart.com/M107069141P" target="_blank" rel="noopener noreferrer" />}
           >
             Comprar Mi Consultorio Pro
