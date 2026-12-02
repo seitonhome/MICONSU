@@ -138,9 +138,9 @@ export default async function PortalPatientPage({ params }: { params: Promise<{ 
       theme={(branding?.visual_theme as VisualTheme) ?? "clinico_moderno"}
       primaryColor={branding?.primary_color}
       secondaryColor={branding?.secondary_color}
-      className="min-h-screen bg-muted/30"
+      className="min-h-screen bg-background text-foreground"
     >
-      <header className="flex items-center justify-between border-b border-line bg-card px-6 py-4 sm:px-14">
+      <header className="flex items-center justify-between border-b border-line bg-card px-4 py-3 sm:px-14">
         <div className="flex items-center gap-2.5">
           {/* eslint-disable-next-line @next/next/no-img-element -- logo_url puede ser un dominio externo (Supabase Storage) no configurado en next.config */}
           <img
@@ -151,7 +151,7 @@ export default async function PortalPatientPage({ params }: { params: Promise<{ 
           <p className="text-base font-bold text-foreground/90">{clinic?.commercial_name}</p>
         </div>
         <form action={signOutPortal}>
-          <Button type="submit" variant="outline" size="sm" className="rounded-control">
+          <Button type="submit" variant="outline">
             Salir
           </Button>
         </form>
@@ -159,7 +159,7 @@ export default async function PortalPatientPage({ params }: { params: Promise<{ 
 
       <div className="mx-auto max-w-2xl space-y-6 px-4 py-10">
         <div>
-          <h1 className="text-2xl font-extrabold tracking-tight text-foreground">Hola, {patient.full_name.split(" ")[0]}</h1>
+          <h1 className="font-display text-[1.75rem] leading-tight font-semibold tracking-tight text-foreground">Hola, {patient.full_name.split(" ")[0]}</h1>
           <p className="mt-1.5 text-sm text-muted-foreground">Este es el resumen de tu historial con nosotros.</p>
         </div>
 
@@ -169,8 +169,8 @@ export default async function PortalPatientPage({ params }: { params: Promise<{ 
           </div>
           {nextAppointment ? (
             <div className="space-y-1">
-              <p className="text-lg font-bold sm:text-xl">
-                {serviceById.get(nextAppointment.service_id) ?? "Servicio"} ·{" "}
+              <p className="text-meta font-medium text-primary-foreground/90">{serviceById.get(nextAppointment.service_id) ?? "Servicio"}</p>
+              <p className="text-xl font-bold first-letter:uppercase sm:text-2xl">
                 {new Date(nextAppointment.starts_at).toLocaleDateString("es-CO", { timeZone: "America/Bogota",
                   weekday: "long",
                   day: "numeric",
@@ -181,13 +181,13 @@ export default async function PortalPatientPage({ params }: { params: Promise<{ 
               <p className="text-meta text-primary-foreground/85">
                 Con {professionalById.get(nextAppointment.professional_id) ?? "tu profesional"}
               </p>
-              <div className="flex items-center gap-3 pt-2">
+              <div className="flex flex-wrap items-center gap-3 pt-3">
                 <Badge variant="outline" className="border-primary-foreground/30 text-primary-foreground">
                   {APPOINTMENT_STATUS_LABELS[nextAppointment.status]}
                 </Badge>
                 <Button
-                  variant="link"
-                  className="h-auto px-0 text-primary-foreground"
+                  variant="outline"
+                  className="border-transparent bg-card text-foreground hover:bg-primary-soft"
                   render={<Link href={`/reserva/${nextAppointment.booking_token}`} />}
                 >
                   Reprogramar o cancelar

@@ -307,12 +307,18 @@ export default async function ClinicPublicPage({ params }: { params: Promise<{ s
             </section>
           )}
 
-          <p className="text-center">
+          <p className="flex flex-col items-center gap-x-6 sm:flex-row sm:justify-center">
             <Link
               href={`/c/${slug}/resena`}
               className="inline-flex min-h-11 items-center text-sm font-medium text-primary underline underline-offset-4"
             >
               ¿Ya nos visitaste? Cuéntanos cómo te fue
+            </Link>
+            <Link
+              href={`/portal/login?c=${slug}`}
+              className="inline-flex min-h-11 items-center text-sm font-medium text-primary underline underline-offset-4"
+            >
+              Ver mis citas
             </Link>
           </p>
 
