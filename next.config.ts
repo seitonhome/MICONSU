@@ -32,6 +32,10 @@ const securityHeaders = [
 
 const nextConfig: NextConfig = {
   poweredByHeader: false,
+  // La raíz no tiene contenido propio (la landing vive en seitonhome.com): 307 real en vez de 200.
+  async redirects() {
+    return [{ source: "/", destination: "/login", permanent: false }];
+  },
   async headers() {
     return [{ source: "/:path*", headers: securityHeaders }];
   },

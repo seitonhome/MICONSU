@@ -139,9 +139,9 @@ export default async function ClinicPublicPage({ params }: { params: Promise<{ s
           {clinic.description && <p className="mt-3 text-muted-foreground">{clinic.description}</p>}
           <div className="mt-5 flex flex-wrap items-center justify-center gap-3 text-sm text-muted-foreground">
             {clinic.contact_phone && (
-              <span className="flex items-center gap-1">
+              <a href={`tel:${clinic.contact_phone.replace(/[^\d+]/g, "")}`} className="flex min-h-11 items-center gap-1 hover:text-foreground">
                 <Phone className="size-4" /> {clinic.contact_phone}
-              </span>
+              </a>
             )}
             {clinic.whatsapp_number && (
               <a
