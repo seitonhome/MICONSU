@@ -52,7 +52,7 @@ export function appointmentReminder24hEmail(data: AppointmentEmailData) {
       data.clinicName,
       data.portalUrl,
       `<h2 style="margin:0 0 12px;">${greeting(data.patientFirstName)}</h2>
-       <p>Te recordamos tu cita con <strong>${data.clinicName}</strong> mañana, ${data.dateLabel} a las ${data.timeLabel}.</p>
+       <p>Te recordamos que mañana tienes cita con <strong>${data.clinicName}</strong> a las ${data.timeLabel} (${data.dateLabel}).</p>
        <p><a href="${data.managementUrl}" style="color:#0F4C4C;">Ver o modificar tu cita</a></p>`,
     ),
   };
