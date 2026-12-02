@@ -87,7 +87,7 @@ export default async function ListaEsperaPage() {
             {cancellationsWithMatches.map((c) => (
               <li key={c.id} className="flex flex-wrap items-center justify-between gap-2">
                 <span>
-                  {new Date(c.starts_at).toLocaleString("es-CO", { day: "numeric", month: "short", hour: "2-digit", minute: "2-digit" })} ·{" "}
+                  {new Date(c.starts_at).toLocaleString("es-CO", { timeZone: "America/Bogota", day: "numeric", month: "short", hour: "2-digit", minute: "2-digit" })} ·{" "}
                   {serviceById.get(c.service_id)?.name ?? "Servicio"} · {professionalById.get(c.professional_id)?.full_name ?? "Profesional"}
                 </span>
                 {c.matchCount > 0 && (

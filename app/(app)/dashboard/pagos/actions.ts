@@ -110,11 +110,13 @@ export async function configureWompi(
   const integritySecret = (formData.get("integrity_secret") as string)?.trim();
   const isSandbox = formData.get("is_sandbox") === "on";
 
-  if (!publicKey || !privateKey || !integritySecret) {
-    return { error: "La llave pública, la llave privada y el secreto de integridad son obligatorios." };
+  if (!publicKey || !privateKey || !integritySecret || !eventsSecret) {
+    return {
+      error: "La llave pública, la llave privada, el secreto de integridad y el secreto de eventos son obligatorios.",
+    };
   }
 
-  const encrypted = encryptCredentials({ publicKey, privateKey, eventsSecret: eventsSecret ?? "", integritySecret });
+  const encrypted = encryptCredentials({ publicKey, privateKey, eventsSecret, integritySecret });
   const isActive = await preserveActiveOnUpdate(supabase, clinicId, "wompi");
 
   const { error } = await supabase.from("payment_providers").upsert(
@@ -167,9 +169,11 @@ export async function configureMercadoPago(
   const webhookSecret = (formData.get("webhook_secret") as string)?.trim();
   const isSandbox = formData.get("is_sandbox") === "on";
 
-  if (!accessToken) return { error: "El access token es obligatorio." };
+  if (!accessToken || !webhookSecret) {
+    return { error: "El access token y la clave secreta de notificaciones (webhook) son obligatorios." };
+  }
 
-  const encrypted = encryptCredentials({ accessToken, webhookSecret: webhookSecret ?? "" });
+  const encrypted = encryptCredentials({ accessToken, webhookSecret });
   const isActive = await preserveActiveOnUpdate(supabase, clinicId, "mercado_pago");
 
   const { error } = await supabase.from("payment_providers").upsert(

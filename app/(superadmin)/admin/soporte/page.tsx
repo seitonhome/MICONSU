@@ -75,7 +75,7 @@ export default async function AdminSoportePage({
     },
     { title: `${criticalOpenCount} incidentes críticos abiertos`, subtitle: "prioridad crítica" },
     {
-      title: lastBackup ? new Date(lastBackup.started_at).toLocaleDateString("es-CO") : "Sin registros",
+      title: lastBackup ? new Date(lastBackup.started_at).toLocaleDateString("es-CO", { timeZone: "America/Bogota" }) : "Sin registros",
       subtitle: lastBackup ? `último backup de plataforma (${lastBackup.status})` : "backups de plataforma",
     },
   ];

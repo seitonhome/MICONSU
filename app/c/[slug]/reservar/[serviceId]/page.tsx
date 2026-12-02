@@ -1,5 +1,6 @@
 import { notFound } from "next/navigation";
-import { createClient } from "@/lib/supabase/server";
+import { createAdminClient, createClient } from "@/lib/supabase/server";
+import { ensureDataAuthorization } from "@/lib/booking/data-authorization";
 import { ThemeProvider, type VisualTheme } from "@/components/themes/theme-provider";
 import { BookingWizard } from "./booking-wizard";
 
@@ -32,6 +33,9 @@ export default async function BookingPage({
     .is("deleted_at", null)
     .single();
   if (!service) notFound();
+
+  // Garantiza que el paso de autorización de datos siempre aparezca (Ley 1581).
+  await ensureDataAuthorization(createAdminClient(), clinic.id);
 
   const [{ data: branding }, { data: links }, { data: locations }, { data: consentDocs }, { data: paymentProviders }] =
     await Promise.all([

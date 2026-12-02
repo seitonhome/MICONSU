@@ -106,7 +106,7 @@ export default async function SoportePage() {
                   <div className="min-w-0">
                     <p className="truncate text-[13.5px] font-semibold text-foreground/90">{t.subject}</p>
                     <p className="text-xs text-muted-foreground">
-                      {SUPPORT_TICKET_PRIORITY_LABELS[t.priority]} · {new Date(t.created_at).toLocaleDateString("es-CO")}
+                      {SUPPORT_TICKET_PRIORITY_LABELS[t.priority]} · {new Date(t.created_at).toLocaleDateString("es-CO", { timeZone: "America/Bogota" })}
                     </p>
                   </div>
                   <Badge variant="outline" className={TICKET_STATUS_BADGE_CLASS[currentStatus] ?? BADGE_OUTLINE}>

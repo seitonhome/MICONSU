@@ -1,4 +1,6 @@
 import crypto from "node:crypto";
+import { safeEqual } from "@/lib/security/safe-equal";
+import { toCents, webhookEventId } from "../webhook-rules";
 import type {
   PaymentProvider,
   CreateCheckoutInput,
@@ -113,7 +115,8 @@ export class MercadoPagoProvider implements PaymentProvider {
    * webhook configurado en el panel de integraciones.
    */
   validateWebhookSignature(payload: Record<string, unknown>, signatureHeader: string | null): boolean {
-    if (!signatureHeader) return false;
+    // Sin webhook secret, HMAC("", ...) lo calcula cualquiera: se rechaza.
+    if (!signatureHeader || !this.credentials.webhookSecret) return false;
     const parts = Object.fromEntries(
       signatureHeader.split(",").map((part) => {
         const [key, value] = part.split("=");
@@ -128,7 +131,7 @@ export class MercadoPagoProvider implements PaymentProvider {
 
     const manifest = `id:${dataId};${requestId ? `request-id:${requestId};` : ""}ts:${ts};`;
     const expected = crypto.createHmac("sha256", this.credentials.webhookSecret).update(manifest).digest("hex");
-    return expected === v1;
+    return safeEqual(expected, v1);
   }
 
   /**
@@ -144,13 +147,26 @@ export class MercadoPagoProvider implements PaymentProvider {
     const response = await fetch(`https://api.mercadopago.com/v1/payments/${data.id}`, {
       headers: { Authorization: `Bearer ${this.credentials.accessToken}` },
     }).catch(() => null);
-    const payment = response?.ok ? ((await response.json()) as { id: number; status: string }) : null;
+    const payment = response?.ok
+      ? ((await response.json()) as {
+          id: number;
+          status: string;
+          external_reference?: string;
+          transaction_amount?: number;
+          currency_id?: string;
+        })
+      : null;
+    // Sin el pago consultado a la API no sabemos estado ni monto: no se aplica.
+    if (!payment) return { signatureValid: true };
 
     return {
       signatureValid: true,
-      externalEventId: data.id,
-      externalTransactionId: payment ? String(payment.id) : data.id,
-      status: payment ? this.mapExternalStatusToInternalStatus(payment.status) : undefined,
+      externalEventId: webhookEventId(String(payment.id), payment.status),
+      externalReference: payment.external_reference,
+      externalTransactionId: String(payment.id),
+      amountInCents: toCents(payment.transaction_amount),
+      currency: payment.currency_id ?? null,
+      status: this.mapExternalStatusToInternalStatus(payment.status),
     };
   }
 

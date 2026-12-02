@@ -57,7 +57,7 @@ export function MercadoPagoForm({
         </div>
         <div className="space-y-2 sm:col-span-2">
           <Label htmlFor="webhook_secret">Secreto del webhook</Label>
-          <PasswordInput id="webhook_secret" name="webhook_secret" />
+          <PasswordInput id="webhook_secret" name="webhook_secret" required />
         </div>
         <label className="flex items-center gap-2 text-sm sm:col-span-2">
           <Checkbox name="is_sandbox" defaultChecked={isSandbox} />

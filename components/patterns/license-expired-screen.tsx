@@ -21,7 +21,7 @@ export function LicenseExpiredScreen({
           <h1 className="text-xl font-semibold">Tu plan anual venció</h1>
           <p className="mt-2 text-sm text-muted-foreground">
             {clinicName} dejó de tener acceso a la agenda, pacientes, pagos y demás funciones de Mi Consultorio Pro
-            {endsAt ? ` desde el ${new Date(endsAt).toLocaleDateString("es-CO")}` : ""}. Ninguno de tus datos se
+            {endsAt ? ` desde el ${new Date(endsAt).toLocaleDateString("es-CO", { timeZone: "America/Bogota" })}` : ""}. Ninguno de tus datos se
             eliminó ni se ocultó — solo se pausó el uso del sistema hasta que renueves.
           </p>
         </div>

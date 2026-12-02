@@ -35,7 +35,7 @@ export function AccessLogList({ logs }: { logs: AccessLogEntry[] }) {
           <div className="flex items-center gap-2">
             <Badge variant="outline">{l.action === "edit" ? "Editó" : "Vio"}</Badge>
             <span className="text-xs text-muted-foreground">
-              {new Date(l.createdAt).toLocaleString("es-CO", { day: "numeric", month: "short", hour: "2-digit", minute: "2-digit" })}
+              {new Date(l.createdAt).toLocaleString("es-CO", { timeZone: "America/Bogota", day: "numeric", month: "short", hour: "2-digit", minute: "2-digit" })}
             </span>
           </div>
         </li>

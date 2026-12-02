@@ -1,5 +1,6 @@
 "use server";
 
+import { escapeHtml } from "@/lib/notifications/templates";
 import { revalidatePath } from "next/cache";
 import { createClient } from "@/lib/supabase/server";
 import { requireRole } from "@/lib/auth/session";
@@ -13,39 +14,45 @@ function buildFollowupEmail(
   type: FollowupType,
   data: { clinicName: string; firstName: string; message: string | null; reviewUrl: string },
 ): { subject: string; html: string } {
-  const greeting = data.firstName ? `Hola, ${data.firstName}` : "Hola";
+  // Valores escapados para el HTML; los asuntos (texto plano) usan los originales.
+  const h = {
+    clinicName: escapeHtml(data.clinicName),
+    firstName: escapeHtml(data.firstName),
+    message: data.message ? escapeHtml(data.message) : null,
+  };
+  const greeting = h.firstName ? `Hola, ${h.firstName}` : "Hola";
   const wrap = (body: string) =>
     `<div style="font-family: -apple-system, sans-serif; max-width: 480px; margin: 0 auto; padding: 24px; color: #1f2937;">
-      <p style="font-size: 11px; color: #6b7280; text-transform: uppercase; letter-spacing: 0.06em; margin: 0 0 16px;">${data.clinicName}</p>
+      <p style="font-size: 11px; color: #6b7280; text-transform: uppercase; letter-spacing: 0.06em; margin: 0 0 16px;">${h.clinicName}</p>
       <h2 style="margin:0 0 12px;">${greeting}</h2>
       ${body}
-      <p style="margin-top: 32px; font-size: 12px; color: #9ca3af;">Este mensaje fue enviado por Mi Consultorio Pro en nombre de ${data.clinicName}.</p>
+      <p style="margin-top: 32px; font-size: 12px; color: #9ca3af;">Este mensaje fue enviado por Mi Consultorio Pro en nombre de ${h.clinicName}.</p>
     </div>`;
 
   switch (type) {
     case "thank_you":
       return {
         subject: `Gracias por confiar en ${data.clinicName}`,
-        html: wrap(`<p>${data.message || `Gracias por confiar en ${data.clinicName}. Fue un gusto atenderte.`}</p>`),
+        html: wrap(`<p>${h.message || `Gracias por confiar en ${h.clinicName}. Fue un gusto atenderte.`}</p>`),
       };
     case "satisfaction_survey":
     case "review_request":
       return {
         subject: `¿Cómo fue tu experiencia con ${data.clinicName}?`,
         html: wrap(
-          `<p>${data.message || "Tu opinión nos ayuda a mejorar y a que más personas nos conozcan."}</p>
+          `<p>${h.message || "Tu opinión nos ayuda a mejorar y a que más personas nos conozcan."}</p>
            <p style="margin-top:16px;"><a href="${data.reviewUrl}" style="color:#0F4C4C;">Déjanos tu reseña</a></p>`,
         ),
       };
     case "package_renewal":
       return {
         subject: `Tu proceso con ${data.clinicName} — ¿seguimos?`,
-        html: wrap(`<p>${data.message || "Tu paquete de sesiones está por terminar. Escríbenos si quieres renovarlo."}</p>`),
+        html: wrap(`<p>${h.message || "Tu paquete de sesiones está por terminar. Escríbenos si quieres renovarlo."}</p>`),
       };
     case "custom":
       return {
         subject: `Mensaje de ${data.clinicName}`,
-        html: wrap(`<p>${data.message || ""}</p>`),
+        html: wrap(`<p>${h.message || ""}</p>`),
       };
   }
 }

@@ -50,7 +50,7 @@ export default async function MetricasPage() {
   const monthCounts = new Map<string, number>();
   for (const l of recentLicenses ?? []) {
     if (!l.purchased_at) continue;
-    const key = new Date(l.purchased_at).toLocaleDateString("es-CO", { year: "numeric", month: "short" });
+    const key = new Date(l.purchased_at).toLocaleDateString("es-CO", { timeZone: "America/Bogota", year: "numeric", month: "short" });
     monthCounts.set(key, (monthCounts.get(key) ?? 0) + 1);
   }
 
@@ -131,7 +131,7 @@ export default async function MetricasPage() {
                 >
                   <span className="text-sm font-medium">{clinicNameById.get(l.clinic_id) ?? "Consultorio"}</span>
                   <span className="text-xs text-muted-foreground">
-                    Vence el {l.ends_at ? new Date(l.ends_at).toLocaleDateString("es-CO") : "—"}
+                    Vence el {l.ends_at ? new Date(l.ends_at).toLocaleDateString("es-CO", { timeZone: "America/Bogota" }) : "—"}
                   </span>
                 </Link>
               </li>

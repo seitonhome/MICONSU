@@ -37,3 +37,31 @@ export function bogotaMidnightFromDateString(dateStr: string): Date {
   const [year, month, day] = dateStr.split("-").map(Number);
   return new Date(Date.UTC(year, month - 1, day, 5, 0, 0, 0));
 }
+
+export const BOGOTA_TIME_ZONE = BOGOTA_TZ;
+
+/**
+ * Instante real de una fecha y hora de pared en Bogotá ("2026-12-02", "09:00").
+ * `new Date("2026-12-02T09:00")` usa la zona del servidor (UTC en Vercel) y
+ * guardaba las 9:00 a. m. como 4:00 a. m. de Bogotá.
+ */
+export function bogotaDateTime(dateStr: string, time: string): Date {
+  const hhmmss = time.length === 5 ? `${time}:00` : time.slice(0, 8);
+  return new Date(`${dateStr}T${hhmmss}-05:00`);
+}
+
+/** Día de la semana (0 = domingo) de un "YYYY-MM-DD", sin depender de la zona del servidor. */
+export function dayOfWeekFromDateString(dateStr: string): number {
+  const [year, month, day] = dateStr.split("-").map(Number);
+  return new Date(Date.UTC(year, month - 1, day)).getUTCDay();
+}
+
+/** "HH:MM" (24 h) de un instante, en hora de Bogotá. */
+export function bogotaTimeValue(date: Date): string {
+  return new Intl.DateTimeFormat("en-GB", {
+    timeZone: BOGOTA_TZ,
+    hour: "2-digit",
+    minute: "2-digit",
+    hourCycle: "h23",
+  }).format(date);
+}

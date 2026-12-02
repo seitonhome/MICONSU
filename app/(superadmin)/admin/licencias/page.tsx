@@ -69,7 +69,7 @@ export default async function AdminLicenciasPage() {
                       {l.ends_at && (
                         <>
                           {" "}
-                          · Vence: {new Date(l.ends_at).toLocaleDateString("es-CO")}
+                          · Vence: {new Date(l.ends_at).toLocaleDateString("es-CO", { timeZone: "America/Bogota" })}
                         </>
                       )}
                     </p>

@@ -171,12 +171,12 @@ export default async function PortalPatientPage({ params }: { params: Promise<{ 
             <div className="space-y-1">
               <p className="text-lg font-bold sm:text-xl">
                 {serviceById.get(nextAppointment.service_id) ?? "Servicio"} ·{" "}
-                {new Date(nextAppointment.starts_at).toLocaleDateString("es-CO", {
+                {new Date(nextAppointment.starts_at).toLocaleDateString("es-CO", { timeZone: "America/Bogota",
                   weekday: "long",
                   day: "numeric",
                   month: "long",
                 })}
-                , {new Date(nextAppointment.starts_at).toLocaleTimeString("es-CO", { hour: "2-digit", minute: "2-digit" })}
+                , {new Date(nextAppointment.starts_at).toLocaleTimeString("es-CO", { timeZone: "America/Bogota", hour: "2-digit", minute: "2-digit" })}
               </p>
               <p className="text-[13px] text-primary-foreground/85">
                 Con {professionalById.get(nextAppointment.professional_id) ?? "tu profesional"}
@@ -310,10 +310,10 @@ export default async function PortalPatientPage({ params }: { params: Promise<{ 
                 <li key={c.id} className="flex items-center justify-between gap-2 text-muted-foreground">
                   <span>{consentDocById.get(c.document_id) ?? "Documento"}</span>
                   {c.revoked_at ? (
-                    <span className="text-xs">Retirado el {new Date(c.revoked_at).toLocaleDateString("es-CO")}</span>
+                    <span className="text-xs">Retirado el {new Date(c.revoked_at).toLocaleDateString("es-CO", { timeZone: "America/Bogota" })}</span>
                   ) : (
                     <div className="flex items-center gap-2">
-                      <span>{new Date(c.accepted_at).toLocaleDateString("es-CO")}</span>
+                      <span>{new Date(c.accepted_at).toLocaleDateString("es-CO", { timeZone: "America/Bogota" })}</span>
                       <RevokeConsentButton consentId={c.id} patientId={patientId} />
                     </div>
                   )}
@@ -332,7 +332,7 @@ export default async function PortalPatientPage({ params }: { params: Promise<{ 
                   <div>
                     <p>{serviceById.get(a.service_id) ?? "Servicio"}</p>
                     <p className="text-xs text-muted-foreground">
-                      {new Date(a.starts_at).toLocaleDateString("es-CO", { day: "numeric", month: "short", year: "numeric" })}
+                      {new Date(a.starts_at).toLocaleDateString("es-CO", { timeZone: "America/Bogota", day: "numeric", month: "short", year: "numeric" })}
                     </p>
                   </div>
                   <Badge

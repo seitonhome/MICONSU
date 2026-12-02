@@ -61,8 +61,8 @@ export default async function ManageBookingPage({ params }: { params: Promise<{ 
             <Badge>{APPOINTMENT_STATUS_LABELS[appointment.status]}</Badge>
           </div>
           <p className="text-muted-foreground">
-            {startsAt.toLocaleDateString("es-CO", { weekday: "long", day: "numeric", month: "long" })} ·{" "}
-            {startsAt.toLocaleTimeString("es-CO", { hour: "2-digit", minute: "2-digit" })}
+            {startsAt.toLocaleDateString("es-CO", { timeZone: "America/Bogota", weekday: "long", day: "numeric", month: "long" })} ·{" "}
+            {startsAt.toLocaleTimeString("es-CO", { timeZone: "America/Bogota", hour: "2-digit", minute: "2-digit" })}
           </p>
           <p className="text-muted-foreground">Con {professional?.full_name}</p>
           <p className="text-muted-foreground">

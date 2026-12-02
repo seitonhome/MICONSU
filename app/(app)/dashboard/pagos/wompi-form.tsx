@@ -54,7 +54,7 @@ export function WompiForm({ isConfigured, isActive, isSandbox }: { isConfigured:
         </div>
         <div className="space-y-2">
           <Label htmlFor="events_secret">Secreto de eventos</Label>
-          <PasswordInput id="events_secret" name="events_secret" />
+          <PasswordInput id="events_secret" name="events_secret" required />
         </div>
         <div className="space-y-2">
           <Label htmlFor="integrity_secret">Secreto de integridad</Label>

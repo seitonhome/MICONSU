@@ -153,7 +153,7 @@ export default async function OportunidadesPage() {
         >
           {(recentCancellations ?? []).slice(0, 6).map((a) => (
             <li key={a.id}>
-              {patientNameById.get(a.patient_id) ?? "Paciente"} · {new Date(a.starts_at).toLocaleDateString("es-CO")}
+              {patientNameById.get(a.patient_id) ?? "Paciente"} · {new Date(a.starts_at).toLocaleDateString("es-CO", { timeZone: "America/Bogota" })}
             </li>
           ))}
         </OpportunityCard>

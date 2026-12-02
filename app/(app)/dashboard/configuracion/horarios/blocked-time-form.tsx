@@ -10,6 +10,7 @@ import { Checkbox } from "@/components/ui/checkbox";
 import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from "@/components/ui/select";
 import { WEEKDAY_LABELS } from "@/lib/domain/labels";
 import type { Database } from "@/lib/supabase/types";
+import { bogotaDateInputValue } from "@/lib/utils/timezone";
 
 const initialState: ScheduleActionState = {};
 
@@ -115,7 +116,7 @@ export function BlockedTimeForm({
             </div>
             <div className="space-y-2">
               <Label htmlFor="recurrence_from">Vigente desde</Label>
-              <Input id="recurrence_from" name="recurrence_from" type="date" defaultValue={new Date().toISOString().slice(0, 10)} required />
+              <Input id="recurrence_from" name="recurrence_from" type="date" defaultValue={bogotaDateInputValue()} required />
             </div>
             <div className="space-y-2">
               <Label htmlFor="recurrence_until">Vigente hasta (opcional)</Label>

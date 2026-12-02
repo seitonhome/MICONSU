@@ -1,4 +1,6 @@
 import crypto from "node:crypto";
+import { safeEqual } from "@/lib/security/safe-equal";
+import { toCents, webhookEventId } from "../webhook-rules";
 import type {
   PaymentProvider,
   CreateCheckoutInput,
@@ -97,23 +99,36 @@ export class EpaycoProvider implements PaymentProvider {
       .update(`${this.credentials.customerId}^${this.credentials.privateKey}^${refPayco}^${transactionId}^${amount}^${currency}`)
       .digest("hex");
 
-    return expected === signature;
+    return safeEqual(expected, signature);
   }
 
   async handleWebhook(payload: Record<string, unknown>): Promise<WebhookResult> {
     const signatureValid = this.validateWebhookSignature(payload);
     if (!signatureValid) return { signatureValid: false };
 
-    const transactionId = payload.x_transaction_id as string | undefined;
-    const response = payload.x_response as string | undefined;
-    const reference = payload.x_id_invoice as string | undefined;
+    // x_id_invoice no va dentro de la firma: la factura, el monto y el estado
+    // se toman de la consulta a ePayco por x_ref_payco, no del formulario.
+    const refPayco = payload.x_ref_payco as string;
+    const validation = await fetch(`https://secure.epayco.co/validation/v1/reference/${encodeURIComponent(refPayco)}`, {
+      signal: AbortSignal.timeout(8000),
+    })
+      .then((r) => (r.ok ? r.json() : null))
+      .catch(() => null);
+    const tx = (validation as { success?: boolean; data?: Record<string, unknown> } | null)?.data;
+    if (!tx || String(tx.x_ref_payco ?? "") !== refPayco) return { signatureValid: true };
+
+    const transactionId = String(tx.x_transaction_id ?? payload.x_transaction_id ?? "");
+    const response = String(tx.x_response ?? "");
+    if (!transactionId || !response) return { signatureValid: true };
 
     return {
       signatureValid: true,
-      externalEventId: transactionId,
-      externalReference: reference,
+      externalEventId: webhookEventId(transactionId, response),
+      externalReference: tx.x_id_invoice ? String(tx.x_id_invoice) : undefined,
       externalTransactionId: transactionId,
-      status: response ? this.mapExternalStatusToInternalStatus(response) : undefined,
+      amountInCents: toCents(tx.x_amount),
+      currency: tx.x_currency_code ? String(tx.x_currency_code) : null,
+      status: this.mapExternalStatusToInternalStatus(response),
     };
   }
 

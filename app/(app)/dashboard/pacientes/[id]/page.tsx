@@ -158,7 +158,7 @@ export default async function PatientDetailPage({ params }: { params: Promise<{ 
                   <div>
                     <p className="text-[13.5px] font-semibold text-foreground/90">${Number(pi.amount).toLocaleString("es-CO")}</p>
                     <p className="text-xs text-muted-foreground">
-                      {pi.kind === "deposit" ? "Anticipo" : "Pago completo"} · {new Date(pi.created_at).toLocaleDateString("es-CO")}
+                      {pi.kind === "deposit" ? "Anticipo" : "Pago completo"} · {new Date(pi.created_at).toLocaleDateString("es-CO", { timeZone: "America/Bogota" })}
                     </p>
                   </div>
                   <Badge variant="outline" className={PAYMENT_STATUS_BADGE_CLASS[pi.status] ?? BADGE_OUTLINE}>
@@ -185,7 +185,7 @@ export default async function PatientDetailPage({ params }: { params: Promise<{ 
                   </div>
                   {c.revoked_at && (
                     <Badge variant="outline" className={BADGE_DESTRUCTIVE}>
-                      Retirado el {new Date(c.revoked_at).toLocaleDateString("es-CO")}
+                      Retirado el {new Date(c.revoked_at).toLocaleDateString("es-CO", { timeZone: "America/Bogota" })}
                     </Badge>
                   )}
                 </li>

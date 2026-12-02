@@ -48,7 +48,7 @@ export async function addProgressNote(id: string, note: string, nextSessionAt: s
     .eq("id", id)
     .single();
 
-  const timestamp = new Date().toLocaleString("es-CO");
+  const timestamp = new Date().toLocaleString("es-CO", { timeZone: "America/Bogota" });
   const entry = `[${timestamp}] ${note}`;
   const updated = process?.progress_notes ? `${process.progress_notes}\n\n${entry}` : entry;
 

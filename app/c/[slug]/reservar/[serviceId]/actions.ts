@@ -5,8 +5,12 @@ import { createClient, createAdminClient } from "@/lib/supabase/server";
 import { getAvailableSlots } from "@/lib/booking/slots";
 import { getPaymentProvider } from "@/lib/payments/provider-factory";
 import { notifyAppointment } from "@/lib/notifications/notify";
-import { checkRateLimit, getClientIp } from "@/lib/security/rate-limit";
+import { checkRateLimit, getClientIp, rateLimitMessage } from "@/lib/security/rate-limit";
 import type { Database } from "@/lib/supabase/types";
+import { bogotaDateTime } from "@/lib/utils/timezone";
+import { publicBookingSchema } from "@/lib/validation/booking";
+import { verifyTurnstile } from "@/lib/security/turnstile";
+import { ensureDataAuthorization } from "@/lib/booking/data-authorization";
 
 export type BookingActionState = { error?: string; token?: string; checkoutUrl?: string };
 
@@ -27,29 +31,51 @@ export async function createBookingAction(
 ): Promise<BookingActionState> {
   const admin = createAdminClient();
 
-  const clinicSlug = formData.get("clinic_slug") as string;
-  const serviceId = formData.get("service_id") as string;
-  const professionalId = formData.get("professional_id") as string;
-  const locationId = (formData.get("location_id") as string) || null;
-  const date = formData.get("date") as string;
-  const time = formData.get("time") as string;
-  const modality = formData.get("modality") as "in_person" | "virtual";
-  const paymentProviderKey = (formData.get("payment_provider_key") as string) || null;
-
-  const fullName = (formData.get("full_name") as string)?.trim();
-  const documentNumber = (formData.get("document_number") as string) || null;
-  const email = (formData.get("email") as string) || null;
-  const phone = (formData.get("phone") as string) || null;
+  const parsed = publicBookingSchema.safeParse({
+    clinic_slug: formData.get("clinic_slug"),
+    service_id: formData.get("service_id"),
+    professional_id: formData.get("professional_id"),
+    location_id: formData.get("location_id"),
+    date: formData.get("date"),
+    time: formData.get("time"),
+    modality: formData.get("modality"),
+    payment_provider_key: formData.get("payment_provider_key"),
+    full_name: formData.get("full_name") ?? "",
+    document_number: formData.get("document_number"),
+    email: formData.get("email"),
+    phone: formData.get("phone"),
+  });
+  if (!parsed.success) {
+    return { error: parsed.error.issues[0]?.message ?? "Completa todos los campos obligatorios." };
+  }
+  const {
+    clinic_slug: clinicSlug,
+    service_id: serviceId,
+    professional_id: professionalId,
+    location_id: locationId,
+    date,
+    time,
+    modality,
+    payment_provider_key: paymentProviderKey,
+    full_name: fullName,
+    document_number: documentNumber,
+    email,
+    phone,
+  } = parsed.data;
   const acceptedDocumentIds = formData.getAll("accepted_document_ids").map(String);
 
-  if (!fullName || !date || !time || !professionalId) {
-    return { error: "Completa todos los campos obligatorios." };
-  }
-
   const ip = await getClientIp();
-  const rateLimitOk = await checkRateLimit(`booking:ip:${ip}`, { max: 15, windowSeconds: 3600 });
-  if (!rateLimitOk) {
-    return { error: "Demasiados intentos de reserva desde este dispositivo. Espera un momento e intenta de nuevo." };
+  const rate = await checkRateLimit(`booking:ip:${ip}`, { max: 15, windowSeconds: 3600 });
+  if (rate !== "ok") {
+    return {
+      error:
+        rate === "limited"
+          ? "Demasiados intentos de reserva desde este dispositivo. Espera un momento e intenta de nuevo."
+          : rateLimitMessage(rate),
+    };
+  }
+  if (!(await verifyTurnstile(formData, ip))) {
+    return { error: "No pudimos verificar que eres una persona. Recarga la página e intenta de nuevo." };
   }
 
   const { data: clinic } = await admin
@@ -77,6 +103,21 @@ export async function createBookingAction(
     .single();
   if (!professional) return { error: "El profesional seleccionado ya no está disponible." };
 
+  if (locationId) {
+    const { data: location } = await admin
+      .from("clinic_locations")
+      .select("id")
+      .eq("id", locationId)
+      .eq("clinic_id", clinic.id)
+      .eq("is_active", true)
+      .maybeSingle();
+    if (!location) return { error: "La sede seleccionada ya no está disponible." };
+  }
+
+  // Sin autorización de datos no se guarda nada (Ley 1581).
+  const authorization = await ensureDataAuthorization(admin, clinic.id);
+  if (!authorization.ok) return { error: "No pudimos cargar la autorización de datos. Intenta de nuevo." };
+
   const { data: requiredDocs } = await admin
     .from("consent_documents")
     .select("id, version")
@@ -90,27 +131,19 @@ export async function createBookingAction(
     return { error: "Debes aceptar todas las políticas y consentimientos para continuar." };
   }
 
-  const startsAt = new Date(`${date}T${time}:00`);
+  // La hora pedida debe ser una de las que el sistema ofrece: horario del
+  // profesional, anticipación mínima, sin choques ni bloqueos.
+  const available = await getAvailableSlots(admin, {
+    clinicId: clinic.id,
+    professionalId,
+    durationMinutes: service.duration_minutes,
+    date,
+    minAdvanceHours: service.min_advance_hours ?? 0,
+  });
+  if (!available.includes(time)) return { error: "Ese horario ya no está disponible. Elige otro." };
+
+  const startsAt = bogotaDateTime(date, time);
   const endsAt = new Date(startsAt.getTime() + service.duration_minutes * 60000);
-
-  if (startsAt.getTime() - Date.now() < service.min_advance_hours * 3600000) {
-    return { error: "Ese horario ya no cumple con la anticipación mínima requerida." };
-  }
-
-  const { data: hasConflict } = await admin.rpc("has_conflicting_appointment", {
-    p_professional_id: professionalId,
-    p_starts_at: startsAt.toISOString(),
-    p_ends_at: endsAt.toISOString(),
-  });
-  if (hasConflict) return { error: "Ese horario ya no está disponible. Elige otro." };
-
-  const { data: isBlocked } = await admin.rpc("is_range_blocked", {
-    p_professional_id: professionalId,
-    p_clinic_id: clinic.id,
-    p_starts_at: startsAt.toISOString(),
-    p_ends_at: endsAt.toISOString(),
-  });
-  if (isBlocked) return { error: "Ese horario ya no está disponible. Elige otro." };
 
   let patientId: string;
   const { data: existingPatient } = email
@@ -165,7 +198,7 @@ export async function createBookingAction(
   const userAgent = requestHeaders.get("user-agent");
 
   if (requiredIds.length > 0) {
-    await admin.from("consent_records").insert(
+    const { error: consentError } = await admin.from("consent_records").insert(
       (requiredDocs ?? []).map((doc) => ({
         clinic_id: clinic.id,
         patient_id: patientId,
@@ -173,9 +206,15 @@ export async function createBookingAction(
         document_version: doc.version,
         appointment_id: appointment.id,
         acceptance_method: "web_form" as const,
+        ip_address: ip !== "unknown" ? ip : null,
         user_agent: userAgent,
       })),
     );
+    if (consentError) {
+      console.error("consent_records: insert falló", consentError.message);
+      await admin.from("appointments").update({ status: "cancelled", cancellation_reason: "Error guardando consentimiento" }).eq("id", appointment.id);
+      return { error: "No pudimos guardar tu autorización. Intenta de nuevo." };
+    }
   }
 
   let checkoutUrl: string | undefined;

@@ -78,7 +78,7 @@ export default async function ClinicAdminDetailPage({ params }: { params: Promis
                 {renewals.map((r) => (
                   <li key={r.id} className="flex items-center justify-between">
                     <span>
-                      {new Date(r.created_at).toLocaleDateString("es-CO")} · Plan {planKeyById.get(r.support_plan_id) ?? "—"} ·{" "}
+                      {new Date(r.created_at).toLocaleDateString("es-CO", { timeZone: "America/Bogota" })} · Plan {planKeyById.get(r.support_plan_id) ?? "—"} ·{" "}
                       {r.status}
                     </span>
                     <span>Vence: {r.ends_at ? new Date(r.ends_at).toLocaleDateString("es-CO") : "—"}</span>

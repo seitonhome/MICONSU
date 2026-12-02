@@ -2,17 +2,17 @@ import "server-only";
 import type { SupabaseClient } from "@supabase/supabase-js";
 import type { Database } from "@/lib/supabase/types";
 import { sendEmail } from "./email";
-import { renderTemplate, type PaymentEmailData } from "./templates";
+import { escapeEmailData, renderTemplate, type PaymentEmailData } from "./templates";
 
 type Client = SupabaseClient<Database>;
 type TemplateKey = Database["public"]["Enums"]["notification_template_key"];
 
 function formatDateLabel(date: Date): string {
-  return date.toLocaleDateString("es-CO", { weekday: "long", day: "numeric", month: "long" });
+  return date.toLocaleDateString("es-CO", { timeZone: "America/Bogota", weekday: "long", day: "numeric", month: "long" });
 }
 
 function formatTimeLabel(date: Date): string {
-  return date.toLocaleTimeString("es-CO", { hour: "numeric", minute: "2-digit" });
+  return date.toLocaleTimeString("es-CO", { timeZone: "America/Bogota", hour: "numeric", minute: "2-digit" });
 }
 
 function fillPlaceholders(text: string, data: PaymentEmailData): string {
@@ -98,7 +98,9 @@ export async function notifyAppointment(
   const { subject, html } = customTemplate
     ? {
         subject: fillPlaceholders(customTemplate.subject ?? renderTemplate(templateKey, emailData).subject, emailData),
-        html: fillPlaceholders(customTemplate.body, emailData),
+        // El cuerpo lo escribe el consultorio; los valores que se insertan
+        // (nombre del paciente, etc.) vienen de formularios públicos: se escapan.
+        html: fillPlaceholders(customTemplate.body, escapeEmailData(emailData)),
       }
     : renderTemplate(templateKey, emailData);
 

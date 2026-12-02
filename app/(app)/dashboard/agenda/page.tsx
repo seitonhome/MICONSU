@@ -164,13 +164,13 @@ export default async function AgendaPage({
             const service = serviceById.get(appt.service_id);
             const patient = patientById.get(appt.patient_id);
             const time = filteringByPatient
-              ? new Date(appt.starts_at).toLocaleString("es-CO", {
+              ? new Date(appt.starts_at).toLocaleString("es-CO", { timeZone: "America/Bogota",
                   day: "2-digit",
                   month: "short",
                   hour: "2-digit",
                   minute: "2-digit",
                 })
-              : new Date(appt.starts_at).toLocaleTimeString("es-CO", {
+              : new Date(appt.starts_at).toLocaleTimeString("es-CO", { timeZone: "America/Bogota",
                   hour: "2-digit",
                   minute: "2-digit",
                 });

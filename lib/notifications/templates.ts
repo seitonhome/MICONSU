@@ -60,7 +60,8 @@ export function appointmentReminder24hEmail(data: AppointmentEmailData) {
 
 export function appointmentReminder2hEmail(data: AppointmentEmailData) {
   return {
-    subject: `Tu cita es en 2 horas — ${data.clinicName}`,
+    // Clave histórica "2h": con el cron diario se envía la mañana del día de la cita.
+    subject: `Hoy tienes cita — ${data.clinicName}`,
     html: wrapper(
       data.clinicName,
       data.portalUrl,
@@ -123,7 +124,27 @@ export function paymentApprovedEmail(data: PaymentEmailData) {
   };
 }
 
+/** Escapa texto para insertarlo en HTML (nombres y textos vienen de formularios públicos). */
+export function escapeHtml(value: string): string {
+  return value.replace(/[&<>"']/g, (c) => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;", "'": "&#39;" })[c]!);
+}
+
+/** Copia de los datos con cada valor escapado para HTML (el asunto usa los originales). */
+export function escapeEmailData(data: PaymentEmailData): PaymentEmailData {
+  return Object.fromEntries(
+    Object.entries(data).map(([k, v]) => [k, escapeHtml(String(v))]),
+  ) as PaymentEmailData;
+}
+
 export function renderTemplate(
+  key: Database["public"]["Enums"]["notification_template_key"],
+  data: PaymentEmailData,
+): { subject: string; html: string } {
+  // El asunto es texto plano (sin escapar); el cuerpo se arma con datos escapados.
+  return { subject: renderRaw(key, data).subject, html: renderRaw(key, escapeEmailData(data)).html };
+}
+
+function renderRaw(
   key: Database["public"]["Enums"]["notification_template_key"],
   data: PaymentEmailData,
 ): { subject: string; html: string } {

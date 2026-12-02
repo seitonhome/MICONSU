@@ -1,10 +1,12 @@
 "use server";
 
+import { escapeHtml } from "@/lib/notifications/templates";
 import { revalidatePath } from "next/cache";
 import { createClient, createAdminClient } from "@/lib/supabase/server";
 import { requireRole } from "@/lib/auth/session";
 import { sendEmail } from "@/lib/notifications/email";
 import { notifyAppointment } from "@/lib/notifications/notify";
+import { bogotaDateTime } from "@/lib/utils/timezone";
 
 export type WaitlistActionState = { error?: string; success?: boolean };
 
@@ -100,13 +102,17 @@ export async function notifyWaitlistEntry(id: string): Promise<{ error?: string 
 
   if (!patient?.email) return { error: "Este paciente no tiene correo registrado." };
 
-  const clinicName = clinic?.commercial_name ?? "tu consultorio";
-  const firstName = patient.full_name?.split(" ")[0] ?? "";
-  const details = [service?.name, professional?.full_name ? `con ${professional.full_name}` : null].filter(Boolean).join(" ");
+  const rawClinicName = clinic?.commercial_name ?? "tu consultorio";
+  // Valores escapados para el HTML del correo; el asunto usa el nombre original.
+  const clinicName = escapeHtml(rawClinicName);
+  const firstName = escapeHtml(patient.full_name?.split(" ")[0] ?? "");
+  const details = escapeHtml(
+    [service?.name, professional?.full_name ? `con ${professional.full_name}` : null].filter(Boolean).join(" "),
+  );
 
   const result = await sendEmail({
     to: patient.email,
-    subject: `Hay un cupo disponible en ${clinicName}`,
+    subject: `Hay un cupo disponible en ${rawClinicName}`,
     html: `<div style="font-family:-apple-system,sans-serif;max-width:480px;margin:0 auto;padding:24px;color:#1f2937;">
       <p style="font-size:11px;color:#6b7280;text-transform:uppercase;letter-spacing:.06em;margin:0 0 16px;">${clinicName}</p>
       <h2 style="margin:0 0 12px;">${firstName ? `Hola, ${firstName}` : "Hola"}</h2>
@@ -141,7 +147,7 @@ export async function bookWaitlistEntry(
   if (!service) return { error: "Selecciona un servicio." };
   if (!professionalId) return { error: "Selecciona un profesional." };
 
-  const startsAt = new Date(`${date}T${time}:00`);
+  const startsAt = bogotaDateTime(date, time);
   const endsAt = new Date(startsAt.getTime() + service.duration_minutes * 60000);
 
   const { data: hasConflict } = await supabase.rpc("has_conflicting_appointment", {

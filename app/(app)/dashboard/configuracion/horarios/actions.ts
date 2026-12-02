@@ -3,6 +3,7 @@
 import { revalidatePath } from "next/cache";
 import { createClient } from "@/lib/supabase/server";
 import { requireRole } from "@/lib/auth/session";
+import { bogotaDateInputValue, bogotaDateTime } from "@/lib/utils/timezone";
 
 export type ScheduleActionState = { error?: string; success?: boolean };
 
@@ -61,7 +62,7 @@ export async function addBlockedTime(
     const dayOfWeek = Number(formData.get("day_of_week"));
     const startTime = formData.get("recurring_start_time") as string;
     const endTime = formData.get("recurring_end_time") as string;
-    const fromDate = (formData.get("recurrence_from") as string) || new Date().toISOString().slice(0, 10);
+    const fromDate = (formData.get("recurrence_from") as string) || bogotaDateInputValue();
     const untilDate = (formData.get("recurrence_until") as string) || null;
 
     if (Number.isNaN(dayOfWeek) || !startTime || !endTime) {
@@ -76,7 +77,7 @@ export async function addBlockedTime(
       day_of_week: dayOfWeek,
       start_time: startTime,
       end_time: endTime,
-      starts_at: new Date(`${fromDate}T00:00:00`).toISOString(),
+      starts_at: bogotaDateTime(fromDate, "00:00").toISOString(),
       recurrence_ends_at: untilDate,
       reason,
     });
@@ -92,8 +93,8 @@ export async function addBlockedTime(
 
   if (!date || !startTime || !endTime) return { error: "Completa la fecha y el rango de horas." };
 
-  const startsAt = new Date(`${date}T${startTime}:00`);
-  const endsAt = new Date(`${date}T${endTime}:00`);
+  const startsAt = bogotaDateTime(date, startTime);
+  const endsAt = bogotaDateTime(date, endTime);
   if (endsAt <= startsAt) return { error: "La hora de fin debe ser mayor a la de inicio." };
 
   const { error } = await supabase.from("blocked_times").insert({

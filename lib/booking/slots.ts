@@ -1,6 +1,7 @@
 import "server-only";
 import type { SupabaseClient } from "@supabase/supabase-js";
 import type { Database } from "@/lib/supabase/types";
+import { bogotaDateTime, bogotaTimeValue, dayOfWeekFromDateString } from "@/lib/utils/timezone";
 
 type Client = SupabaseClient<Database>;
 
@@ -19,9 +20,11 @@ export async function getAvailableSlots(
     durationMinutes: number;
     date: string;
     minAdvanceHours: number;
+    /** Al reprogramar, la propia cita no cuenta como choque. */
+    excludeAppointmentId?: string;
   },
 ): Promise<string[]> {
-  const dayOfWeek = new Date(`${params.date}T00:00:00`).getDay();
+  const dayOfWeek = dayOfWeekFromDateString(params.date);
 
   const { data: rules } = await supabase
     .from("availability_rules")
@@ -37,8 +40,8 @@ export async function getAvailableSlots(
 
   const candidates: { start: Date; end: Date }[] = [];
   for (const rule of rules) {
-    let cursor = new Date(`${params.date}T${rule.start_time}`);
-    const ruleEnd = new Date(`${params.date}T${rule.end_time}`);
+    let cursor = bogotaDateTime(params.date, rule.start_time);
+    const ruleEnd = bogotaDateTime(params.date, rule.end_time);
     const step = params.durationMinutes + (rule.buffer_minutes ?? 0);
 
     while (cursor.getTime() + params.durationMinutes * 60000 <= ruleEnd.getTime()) {
@@ -55,6 +58,7 @@ export async function getAvailableSlots(
           p_professional_id: params.professionalId,
           p_starts_at: slot.start.toISOString(),
           p_ends_at: slot.end.toISOString(),
+          p_exclude_appointment_id: params.excludeAppointmentId ?? null,
         }),
         supabase.rpc("is_range_blocked", {
           p_professional_id: params.professionalId,
@@ -63,7 +67,7 @@ export async function getAvailableSlots(
           p_ends_at: slot.end.toISOString(),
         }),
       ]);
-      return { time: slot.start.toTimeString().slice(0, 5), free: !hasConflict && !isBlocked };
+      return { time: bogotaTimeValue(slot.start), free: !hasConflict && !isBlocked };
     }),
   );
 

@@ -1,4 +1,6 @@
 import crypto from "node:crypto";
+import { safeEqual } from "@/lib/security/safe-equal";
+import { webhookEventId } from "../webhook-rules";
 import type {
   PaymentProvider,
   CreateCheckoutInput,
@@ -93,6 +95,8 @@ export class WompiProvider implements PaymentProvider {
   validateWebhookSignature(payload: Record<string, unknown>): boolean {
     const signature = payload.signature as { properties?: string[]; checksum?: string } | undefined;
     const timestamp = payload.timestamp;
+    // Sin events secret cualquiera podría calcular la firma: se rechaza.
+    if (!this.credentials.eventsSecret) return false;
     if (!signature?.properties || !signature.checksum || timestamp === undefined) return false;
 
     const values = signature.properties.map((path) => getByPath(payload.data, path)).join("");
@@ -101,21 +105,33 @@ export class WompiProvider implements PaymentProvider {
       .update(`${values}${timestamp}${this.credentials.eventsSecret}`)
       .digest("hex");
 
-    return expected === signature.checksum;
+    return safeEqual(expected, signature.checksum);
   }
 
   async handleWebhook(payload: Record<string, unknown>): Promise<WebhookResult> {
     const signatureValid = this.validateWebhookSignature(payload);
-    const data = payload.data as { transaction?: { id?: string; status?: string; reference?: string } } | undefined;
+    const data = payload.data as
+      | {
+          transaction?: {
+            id?: string;
+            status?: string;
+            reference?: string;
+            amount_in_cents?: number;
+            currency?: string;
+          };
+        }
+      | undefined;
     const transaction = data?.transaction;
 
-    if (!signatureValid || !transaction) {
+    if (!signatureValid || !transaction?.id) {
       return { signatureValid };
     }
 
     return {
       signatureValid: true,
-      externalEventId: transaction.id,
+      externalEventId: webhookEventId(transaction.id, transaction.status ?? "UNKNOWN"),
+      amountInCents: typeof transaction.amount_in_cents === "number" ? transaction.amount_in_cents : null,
+      currency: transaction.currency ?? null,
       externalReference: transaction.reference,
       externalTransactionId: transaction.id,
       status: transaction.status ? this.mapExternalStatusToInternalStatus(transaction.status) : undefined,

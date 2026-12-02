@@ -5,6 +5,7 @@ import { createClient, createAdminClient } from "@/lib/supabase/server";
 import { requireRole } from "@/lib/auth/session";
 import { notifyAppointment } from "@/lib/notifications/notify";
 import type { Database } from "@/lib/supabase/types";
+import { bogotaDateTime } from "@/lib/utils/timezone";
 
 export type AgendaActionState = { error?: string; success?: boolean };
 
@@ -41,7 +42,7 @@ export async function createAppointment(
     .single();
   if (!service) return { error: "El servicio seleccionado no existe." };
 
-  const startsAt = new Date(`${date}T${time}:00`);
+  const startsAt = bogotaDateTime(date, time);
   const endsAt = new Date(startsAt.getTime() + service.duration_minutes * 60000);
 
   let patientId = formData.get("patient_id") as string;
@@ -148,7 +149,7 @@ export async function rescheduleAppointment(id: string, date: string, time: stri
   const { data: service } = await supabase.from("services").select("duration_minutes").eq("id", appt.service_id).single();
   if (!service) return { error: "No encontramos el servicio de esta cita." };
 
-  const startsAt = new Date(`${date}T${time}:00`);
+  const startsAt = bogotaDateTime(date, time);
   const endsAt = new Date(startsAt.getTime() + service.duration_minutes * 60000);
 
   const { data: hasConflict } = await supabase.rpc("has_conflicting_appointment", {

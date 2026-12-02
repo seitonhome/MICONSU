@@ -4,6 +4,7 @@ import { useState, useTransition } from "react";
 import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
 import { fetchRescheduleSlotsAction, reschedulePublicAppointment } from "./actions";
+import { bogotaDateInputValue } from "@/lib/utils/timezone";
 
 export function RescheduleBookingForm({ token }: { token: string }) {
   const [open, setOpen] = useState(false);
@@ -60,7 +61,7 @@ export function RescheduleBookingForm({ token }: { token: string }) {
           id="reschedule-date"
           type="date"
           value={date}
-          min={new Date().toISOString().slice(0, 10)}
+          min={bogotaDateInputValue()}
           onChange={(e) => handleDateChange(e.target.value)}
         />
       </div>

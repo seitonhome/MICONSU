@@ -256,7 +256,7 @@ export default async function DashboardPage() {
                 <>
                   Tu próxima cita es a las{" "}
                   <strong className="font-semibold text-foreground/90">
-                    {new Date(nextAppointment.starts_at).toLocaleTimeString("es-CO", { hour: "2-digit", minute: "2-digit" })}
+                    {new Date(nextAppointment.starts_at).toLocaleTimeString("es-CO", { timeZone: "America/Bogota", hour: "2-digit", minute: "2-digit" })}
                   </strong>
                   .
                 </>
@@ -272,7 +272,7 @@ export default async function DashboardPage() {
                 <div key={a.id} className="flex items-center gap-3">
                   <span className={cn("size-1.5 shrink-0 rounded-full", AGENDA_DOT_COLORS[i % AGENDA_DOT_COLORS.length])} />
                   <span className="w-14 text-[13px] font-semibold text-foreground/90">
-                    {new Date(a.starts_at).toLocaleTimeString("es-CO", { hour: "2-digit", minute: "2-digit" })}
+                    {new Date(a.starts_at).toLocaleTimeString("es-CO", { timeZone: "America/Bogota", hour: "2-digit", minute: "2-digit" })}
                   </span>
                   <span className="truncate text-[13px] text-muted-foreground">{serviceNameById.get(a.service_id) ?? "Servicio"}</span>
                 </div>
@@ -366,7 +366,7 @@ export default async function DashboardPage() {
               </p>
               <p className="mt-0.5 text-xs text-muted-foreground">
                 {lastBackup
-                  ? `${new Date(lastBackup.created_at).toLocaleDateString("es-CO")} · ${lastBackup.backup_type}`
+                  ? `${new Date(lastBackup.created_at).toLocaleDateString("es-CO", { timeZone: "America/Bogota" })} · ${lastBackup.backup_type}`
                   : "Se respaldan automáticamente una vez esté activa tu licencia."}
               </p>
             </div>

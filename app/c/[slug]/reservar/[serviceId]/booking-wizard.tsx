@@ -6,6 +6,7 @@ import { ChevronLeft, ChevronRight, Loader2 } from "lucide-react";
 import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
 import { Label } from "@/components/ui/label";
+import { TurnstileWidget } from "@/components/patterns/turnstile-widget";
 import { Calendar } from "@/components/ui/calendar";
 import { Checkbox } from "@/components/ui/checkbox";
 import { fetchSlotsAction, createBookingAction, type BookingActionState } from "./actions";
@@ -20,8 +21,10 @@ type PaymentProvider = Database["public"]["Views"]["payment_providers_public"]["
 
 const initialState: BookingActionState = {};
 
+// Fecha elegida en el calendario (medianoche local del navegador): se usan sus
+// componentes locales; toISOString() la corría al día siguiente desde las 7 p. m.
 function toDateInputValue(d: Date) {
-  return d.toISOString().slice(0, 10);
+  return `${d.getFullYear()}-${String(d.getMonth() + 1).padStart(2, "0")}-${String(d.getDate()).padStart(2, "0")}`;
 }
 
 export function BookingWizard({
@@ -155,12 +158,12 @@ export function BookingWizard({
           {(service.modality === "both" || locations.length > 0) && (
             <div className="flex gap-2">
               {service.modality !== "virtual" && (
-                <Button type="button" size="sm" variant={modality === "in_person" ? "default" : "outline"} onClick={() => setModality("in_person")}>
+                <Button type="button" className="h-11 px-4" variant={modality === "in_person" ? "default" : "outline"} onClick={() => setModality("in_person")}>
                   Presencial
                 </Button>
               )}
               {service.modality !== "in_person" && (
-                <Button type="button" size="sm" variant={modality === "virtual" ? "default" : "outline"} onClick={() => setModality("virtual")}>
+                <Button type="button" className="h-11 px-4" variant={modality === "virtual" ? "default" : "outline"} onClick={() => setModality("virtual")}>
                   Virtual
                 </Button>
               )}
@@ -172,7 +175,7 @@ export function BookingWizard({
                 <Button
                   key={l.id}
                   type="button"
-                  size="sm"
+                  className="h-11 px-4"
                   variant={locationId === l.id ? "default" : "outline"}
                   onClick={() => setLocationId(l.id)}
                 >
@@ -196,9 +199,16 @@ export function BookingWizard({
             ) : slots.length === 0 ? (
               <p className="text-sm text-muted-foreground">No hay horarios disponibles ese día. Prueba otra fecha.</p>
             ) : (
-              <div className="flex flex-wrap gap-2">
+              <div className="grid grid-cols-3 gap-2 sm:grid-cols-4">
                 {slots.map((s) => (
-                  <Button key={s} type="button" size="sm" variant={time === s ? "default" : "outline"} onClick={() => setTime(s)}>
+                  <Button
+                    key={s}
+                    type="button"
+                    className="h-11"
+                    aria-pressed={time === s}
+                    variant={time === s ? "default" : "outline"}
+                    onClick={() => setTime(s)}
+                  >
                     {s}
                   </Button>
                 ))}
@@ -224,19 +234,29 @@ export function BookingWizard({
           <div className="space-y-3">
             <div className="space-y-2">
               <Label htmlFor="full_name">Nombre completo</Label>
-              <Input id="full_name" value={fullName} onChange={(e) => setFullName(e.target.value)} required />
+              <Input id="full_name" autoComplete="name" value={fullName} onChange={(e) => setFullName(e.target.value)} required />
             </div>
             <div className="space-y-2">
               <Label htmlFor="document_number">Documento (opcional)</Label>
-              <Input id="document_number" value={documentNumber} onChange={(e) => setDocumentNumber(e.target.value)} />
+              <Input id="document_number" inputMode="numeric" value={documentNumber} onChange={(e) => setDocumentNumber(e.target.value)} />
             </div>
             <div className="space-y-2">
               <Label htmlFor="email">Correo electrónico</Label>
-              <Input id="email" type="email" value={email} onChange={(e) => setEmail(e.target.value)} />
+              <Input
+                id="email"
+                type="email"
+                autoComplete="email"
+                aria-describedby="email-hint"
+                value={email}
+                onChange={(e) => setEmail(e.target.value)}
+              />
+              <p id="email-hint" className="text-xs text-muted-foreground">
+                Ahí te llega la confirmación y el enlace para cambiar o cancelar la cita. Sin correo no podremos enviártela.
+              </p>
             </div>
             <div className="space-y-2">
               <Label htmlFor="phone">Teléfono</Label>
-              <Input id="phone" value={phone} onChange={(e) => setPhone(e.target.value)} required />
+              <Input id="phone" type="tel" inputMode="tel" autoComplete="tel" value={phone} onChange={(e) => setPhone(e.target.value)} required />
             </div>
           </div>
           <div className="flex justify-between border-t pt-4">
@@ -347,7 +367,12 @@ export function BookingWizard({
             <input key={id} type="hidden" name="accepted_document_ids" value={id} />
           ))}
 
-          {state?.error && <p className="text-sm text-destructive">{state.error}</p>}
+          <TurnstileWidget />
+          {state?.error && (
+            <p role="alert" className="text-sm text-destructive">
+              {state.error}
+            </p>
+          )}
 
           <div className="flex justify-between border-t pt-4">
             <Button type="button" variant="outline" onClick={goBack}>

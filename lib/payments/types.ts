@@ -28,6 +28,9 @@ export type WebhookResult = {
   externalReference?: string;
   status?: InternalPaymentStatus;
   externalTransactionId?: string;
+  /** Monto y moneda según la pasarela, para compararlos con el payment_intent. */
+  amountInCents?: number | null;
+  currency?: string | null;
 };
 
 /**
