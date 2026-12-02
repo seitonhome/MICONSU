@@ -23,6 +23,9 @@ export function LoginForm() {
       <div className="space-y-2">
         <Label htmlFor="password">Contraseña</Label>
         <PasswordInput id="password" name="password" required autoComplete="current-password" />
+        <Link href="/recuperar" className="inline-flex min-h-11 items-center text-xs font-medium underline underline-offset-4">
+          ¿Olvidaste tu contraseña?
+        </Link>
       </div>
       <TurnstileWidget />
       {state?.error && (
@@ -30,12 +33,12 @@ export function LoginForm() {
           {state.error}
         </p>
       )}
-      <Button type="submit" className="mt-1 h-10 w-full font-bold" disabled={isPending}>
+      <Button type="submit" className="mt-1 h-11 w-full font-bold" disabled={isPending}>
         {isPending ? "Ingresando..." : "Ingresar"}
       </Button>
       <p className="text-center text-xs text-muted-foreground">
         ¿Eres paciente?{" "}
-        <Link href="/portal/login" className="font-medium underline underline-offset-4">
+        <Link href="/portal/login" className="inline-flex min-h-11 items-center font-medium underline underline-offset-4">
           Ingresa a tu portal
         </Link>
       </p>
