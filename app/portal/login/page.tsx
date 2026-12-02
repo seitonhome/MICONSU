@@ -3,7 +3,7 @@ import { ThemeProvider } from "@/components/themes/theme-provider";
 import { PatientLoginForm } from "./patient-login-form";
 
 export const metadata: Metadata = {
-  title: "Acceso al portal — Mi Consultorio Pro",
+  title: "Acceso al portal del paciente",
 };
 
 export default function PatientLoginPage() {
@@ -12,7 +12,7 @@ export default function PatientLoginPage() {
       theme="clinico_moderno"
       className="flex min-h-screen items-center justify-center px-4"
     >
-      <div className="w-full max-w-sm rounded-2xl border bg-background/95 p-8 shadow-lg backdrop-blur-sm">
+      <main className="w-full max-w-sm rounded-2xl border bg-background/95 p-8 shadow-lg backdrop-blur-sm">
         <div className="mb-6 text-center">
           <h1 className="text-xl font-semibold">Tu portal</h1>
           <p className="text-sm text-muted-foreground">
@@ -20,7 +20,7 @@ export default function PatientLoginPage() {
           </p>
         </div>
         <PatientLoginForm />
-      </div>
+      </main>
     </ThemeProvider>
   );
 }

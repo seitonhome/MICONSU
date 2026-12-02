@@ -100,7 +100,7 @@ export default async function PatientDetailPage({ params }: { params: Promise<{ 
         <div className="flex items-center gap-2">
           {whatsappHref && (
             <Button
-              className="border-transparent bg-[#25D366] text-white hover:bg-[#1ebe5b]"
+              className="border-transparent bg-[#25D366] text-[#14212b] hover:bg-[#1ebe5b]"
               render={<a href={whatsappHref} target="_blank" rel="noreferrer" />}
             >
               <WhatsAppIcon className="size-4" />

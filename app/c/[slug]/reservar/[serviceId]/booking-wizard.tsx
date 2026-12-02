@@ -251,7 +251,7 @@ export function BookingWizard({
                 onChange={(e) => setEmail(e.target.value)}
               />
               <p id="email-hint" className="text-xs text-muted-foreground">
-                Ahí te llega la confirmación y el enlace para cambiar o cancelar la cita. Sin correo no podremos enviártela.
+                Ahí te mandamos la confirmación y el enlace para cambiar o cancelar la cita. Si no lo escribes, no te llega nada.
               </p>
             </div>
             <div className="space-y-2">

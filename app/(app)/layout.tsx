@@ -1,9 +1,12 @@
+import type { Metadata } from "next";
 import { requireCurrentProfile } from "@/lib/auth/session";
 import { createClient } from "@/lib/supabase/server";
 import { DashboardShell } from "@/components/patterns/dashboard-shell";
 import { LicenseExpiredScreen } from "@/components/patterns/license-expired-screen";
 import { ThemeProvider, type VisualTheme } from "@/components/themes/theme-provider";
 import { getClinicEntitlements, planAtLeast, hasModule } from "@/lib/modules";
+
+export const metadata: Metadata = { robots: { index: false, follow: false } };
 
 export default async function AppLayout({ children }: { children: React.ReactNode }) {
   const profile = await requireCurrentProfile();

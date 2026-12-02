@@ -12,19 +12,19 @@ export const TIP_CATEGORIES: TipCategory[] = [
       },
       {
         title: "Usa el checklist de activación de tu panel de inicio",
-        body: "Aparece hasta que completas las tareas clave: logo, tema visual, primer servicio, horario, método de pago, política de datos, publicar tu página, primera cita y compartir tu link de reserva.",
+        body: "Aparece hasta que completas las tareas clave: logo, tema visual, primer servicio, horario, método de pago, política de datos, publicar tu página, primera cita y compartir tu enlace de reserva.",
       },
       {
         title: "Publicar tu página es un paso aparte, no automático",
-        body: "Terminar el asistente de configuración no publica tu página pública por sí solo. Ve a Configuración → Marca y tema visual y confirma que diga \"Tu página pública está activa\". Si dice que aún no está publicada, dale clic a \"Publicar mi página\" — mientras no lo hagas, nadie puede ver tu página ni reservar, aunque el link exista.",
+        body: "Terminar el asistente de configuración no publica tu página pública por sí solo. Ve a Configuración → Marca y tema visual y confirma que diga \"Tu página pública está activa\". Si dice que aún no está publicada, dale clic a \"Publicar mi página\" — mientras no lo hagas, nadie puede ver tu página ni reservar, aunque el enlace exista.",
       },
       {
         title: "Prueba tu propio flujo de reserva",
-        body: "Antes de compartir tu link con pacientes reales, reserva una cita de prueba en tu propia página pública (Configuración → Marca → \"Ver mi página\"). Así detectas textos confusos, servicios mal configurados o pasos que quieras ajustar.",
+        body: "Antes de compartir tu enlace con pacientes reales, reserva una cita de prueba en tu propia página pública (Configuración → Marca → \"Ver mi página\"). Así detectas textos confusos, servicios mal configurados o pasos que quieras ajustar.",
       },
       {
         title: "Entiende los roles de tu equipo",
-        body: "clinic_owner (dueño, ve y edita todo), assistant/receptionist (agenda, pacientes, pagos, sin datos clínicos sensibles) y professional (su propia agenda y sus procesos clínicos). Los procesos terapéuticos y notas clínicas solo los ve el dueño y el profesional tratante, nunca recepción.",
+        body: "Dueño del consultorio (ve y edita todo), recepción o asistente (agenda, pacientes y pagos, sin datos clínicos) y profesional (su propia agenda y sus procesos). Los procesos terapéuticos y notas clínicas solo los ve el dueño y el profesional tratante, nunca recepción.",
       },
       {
         title: "El menú lateral está agrupado por objetivo",
@@ -136,7 +136,7 @@ export const TIP_CATEGORIES: TipCategory[] = [
       },
       {
         title: "La modalidad afecta cómo se muestra la reserva",
-        body: "Un servicio \"Virtual\" oculta la selección de sede al reservar y en su lugar puede mostrar el link de la videollamada; uno \"Presencial y virtual\" deja al paciente elegir.",
+        body: "Un servicio \"Virtual\" oculta la selección de sede al reservar y en su lugar puede mostrar el enlace de la videollamada; uno \"Presencial y virtual\" deja al paciente elegir.",
       },
     ],
   },
@@ -146,11 +146,11 @@ export const TIP_CATEGORIES: TipCategory[] = [
     tips: [
       {
         title: "El paciente entra con su correo, sin contraseña",
-        body: "En /portal/login, el paciente pone el correo que usó para reservar y recibe un link mágico de un solo uso — no necesita crear ni recordar ninguna contraseña.",
+        body: "En /portal/login, el paciente pone el correo que usó para reservar y recibe un enlace mágico de un solo uso — no necesita crear ni recordar ninguna contraseña.",
       },
       {
         title: "El acceso ya está enlazado desde la confirmación de cita",
-        body: "No tienes que explicarle al paciente cómo llegar al portal: el correo de confirmación/recordatorio de su cita ya incluye un link directo (\"Ver tu historial, pagos y documentos en tu portal\").",
+        body: "No tienes que explicarle al paciente cómo llegar al portal: el correo de confirmación/recordatorio de su cita ya incluye un enlace directo (\"Ver tu historial, pagos y documentos en tu portal\").",
       },
       {
         title: "Qué ve el paciente en su portal",
@@ -172,7 +172,7 @@ export const TIP_CATEGORIES: TipCategory[] = [
       },
       {
         title: "No dependas de una sola pasarela",
-        body: "Puedes activar Wompi, Mercado Pago, ePayco, link de pago externo, transferencia manual y pago presencial al mismo tiempo — tus pacientes eligen cómo pagarte. Cada consultorio configura sus propias credenciales de pasarela, cifradas, desde Pagos.",
+        body: "Puedes activar Wompi, Mercado Pago, ePayco, enlace de pago externo, transferencia manual y pago presencial al mismo tiempo — tus pacientes eligen cómo pagarte. Cada consultorio configura sus propias credenciales de pasarela, cifradas, desde Pagos.",
       },
       {
         title: "Revisa Conciliación regularmente",
@@ -294,7 +294,7 @@ export const TIP_CATEGORIES: TipCategory[] = [
       },
       {
         title: "Hay un límite de 25 MB por archivo",
-        body: "Pensado para PDFs, audios y videos cortos. Si tienes contenido más pesado, considera subirlo a YouTube/Vimeo como no listado y compartir el link en la descripción del recurso.",
+        body: "Pensado para PDFs, audios y videos cortos. Si tienes contenido más pesado, considera subirlo a YouTube/Vimeo como no listado y compartir el enlace en la descripción del recurso.",
       },
       {
         title: "\"Quitar de la biblioteca\" no borra el archivo",
@@ -311,8 +311,8 @@ export const TIP_CATEGORIES: TipCategory[] = [
         body: "Cuando programas un seguimiento (agradecimiento, encuesta, solicitud de reseña, renovación de paquete) y le das clic al ícono de enviar, el sistema le manda un correo de verdad al paciente — no necesitas escribirlo tú aparte por WhatsApp.",
       },
       {
-        title: "\"Solicitud de reseña\" incluye el link para que la deje",
-        body: "Ese tipo de seguimiento manda automáticamente el link a tu página de reseñas públicas, así que el paciente puede calificarte con un clic desde el correo.",
+        title: "\"Solicitud de reseña\" incluye el enlace para que la deje",
+        body: "Ese tipo de seguimiento manda automáticamente el enlace a tu página de reseñas públicas, así que el paciente puede calificarte con un clic desde el correo.",
       },
       {
         title: "Si el paciente no tiene correo registrado, no se puede enviar",
@@ -330,7 +330,7 @@ export const TIP_CATEGORIES: TipCategory[] = [
     tips: [
       {
         title: "El paciente ya puede dejar su propia reseña",
-        body: "Tu página pública tiene un link \"¿Ya nos visitaste? Déjanos tu reseña\" que lleva a un formulario simple (estrellas + comentario), sin necesidad de que inicie sesión. También puedes enviarle ese link directo por WhatsApp.",
+        body: "Tu página pública tiene un enlace \"¿Ya nos visitaste? Déjanos tu reseña\" que lleva a un formulario simple (estrellas + comentario), sin necesidad de que inicie sesión. También puedes enviarle ese enlace directo por WhatsApp.",
       },
       {
         title: "Nacen privadas: tú decides qué se publica",
@@ -399,8 +399,8 @@ export const TIP_CATEGORIES: TipCategory[] = [
         body: "Casi siempre es porque no la has publicado. Ve a Configuración → Marca y confirma que diga \"Tu página pública está activa\". Si acabas de publicarla y sigue sin verse, espera unos segundos y recarga.",
       },
       {
-        title: "\"Un link del portal o de un correo me manda a localhost o da un error de enlace inválido\"",
-        body: "Esto puede pasar si el link que abriste ya expiró (los links de acceso son de un solo uso y duran una hora) o si lo abriste dos veces. Pide un nuevo acceso desde /portal/login.",
+        title: "\"Un enlace del portal o de un correo me manda a localhost o da un error de enlace inválido\"",
+        body: "Esto puede pasar si el enlace que abriste ya expiró (los enlaces de acceso son de un solo uso y duran una hora) o si lo abriste dos veces. Pide un nuevo acceso desde /portal/login.",
       },
       {
         title: "\"El profesional/paciente/servicio aparece como un código raro en vez de su nombre\"",
@@ -424,7 +424,7 @@ export const TIP_CATEGORIES: TipCategory[] = [
       },
       {
         title: "\"Subí un archivo y me dijo que es muy grande\"",
-        body: "Los límites son: 15 MB para documentos de pacientes, 25 MB para recursos digitales, 5 MB para imágenes de marca (logo, portada, foto). Si necesitas algo más pesado, comprime el archivo o usa un link externo (YouTube/Drive) en la descripción.",
+        body: "Los límites son: 15 MB para documentos de pacientes, 25 MB para recursos digitales, 5 MB para imágenes de marca (logo, portada, foto). Si necesitas algo más pesado, comprime el archivo o usa un enlace externo (YouTube/Drive) en la descripción.",
       },
       {
         title: "\"¿Dónde ve el paciente sus documentos?\"",

@@ -1,3 +1,5 @@
+import { cache } from "react";
+import type { Metadata } from "next";
 import { notFound } from "next/navigation";
 import Link from "next/link";
 import { createClient, createAdminClient } from "@/lib/supabase/server";
@@ -9,29 +11,58 @@ import { WhatsAppFloatingButton } from "@/components/patterns/whatsapp-floating-
 import { PRACTITIONER_TYPE_LABELS } from "@/lib/auth/roles";
 import { MODALITY_LABELS } from "@/lib/domain/labels";
 
-export default async function ProfessionalPublicPage({ params }: { params: Promise<{ slug: string }> }) {
-  const { slug } = await params;
+// Profesional activo de un consultorio publicado; una consulta por petición.
+const getPublicProfessional = cache(async (slug: string) => {
   const supabase = await createClient();
-
   const { data: professional } = await supabase
     .from("professionals")
     .select("*")
     .eq("slug", slug)
     .eq("is_active", true)
     .is("deleted_at", null)
-    .single();
-
-  if (!professional) notFound();
-
+    .maybeSingle();
+  if (!professional) return null;
   const { data: clinic } = await supabase
     .from("clinics")
     .select("*")
     .eq("id", professional.clinic_id)
     .eq("is_published", true)
     .is("deleted_at", null)
-    .single();
+    .maybeSingle();
+  return clinic ? { professional, clinic } : null;
+});
 
-  if (!clinic) notFound();
+export async function generateMetadata({ params }: { params: Promise<{ slug: string }> }): Promise<Metadata> {
+  const { slug } = await params;
+  const found = await getPublicProfessional(slug);
+  if (!found) return { title: "Profesional no encontrado", robots: { index: false } };
+  const { professional, clinic } = found;
+  const role = professional.specialty_label || PRACTITIONER_TYPE_LABELS[professional.practitioner_type];
+  const description =
+    professional.bio?.slice(0, 160) || `${professional.full_name}, ${role} en ${clinic.commercial_name}. Reserva tu cita en línea.`;
+  return {
+    title: { absolute: `${professional.full_name} · ${clinic.commercial_name}` },
+    description,
+    alternates: { canonical: `/p/${professional.slug}` },
+    robots: clinic.is_demo ? { index: false } : undefined,
+    openGraph: {
+      title: professional.full_name,
+      description,
+      url: `/p/${professional.slug}`,
+      type: "profile",
+      locale: "es_CO",
+      images: professional.photo_url ? [professional.photo_url] : undefined,
+    },
+  };
+}
+
+export default async function ProfessionalPublicPage({ params }: { params: Promise<{ slug: string }> }) {
+  const { slug } = await params;
+  const supabase = await createClient();
+
+  const found = await getPublicProfessional(slug);
+  if (!found) notFound();
+  const { professional, clinic } = found;
 
   const [{ data: branding }, { data: links }, { data: credentials }, { data: reviewRows }] = await Promise.all([
     supabase.from("clinic_branding").select("*").eq("clinic_id", clinic.id).maybeSingle(),

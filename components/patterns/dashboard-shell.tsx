@@ -173,7 +173,7 @@ function NavLinks({
         if (items.length === 0) return null;
         return (
           <div key={group.label}>
-            <p className="px-3 pb-1 text-[11px] font-semibold tracking-wide text-muted-foreground/70 uppercase">
+            <p className="px-3 pb-1 text-[11px] font-semibold tracking-wide text-muted-foreground uppercase">
               {group.label}
             </p>
             <div className="space-y-1">

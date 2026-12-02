@@ -28,7 +28,7 @@ export default async function RegisterPage({ searchParams }: { searchParams: Pro
           </>
         ) : (
           <div className="space-y-3 text-center">
-            <h1 className="text-xl font-semibold">Este enlace no sirve</h1>
+            <h1 className="text-xl font-semibold">Este enlace ya no funciona</h1>
             <p className="text-sm text-muted-foreground">
               Para crear tu consultorio necesitas el enlace que te llegó al correo después de la compra. Puede que ya
               lo hayas usado o que haya vencido.

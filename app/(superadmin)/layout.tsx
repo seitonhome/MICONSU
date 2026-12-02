@@ -1,5 +1,8 @@
+import type { Metadata } from "next";
 import Link from "next/link";
 import { requireRole } from "@/lib/auth/session";
+
+export const metadata: Metadata = { robots: { index: false, follow: false } };
 
 const NAV_ITEMS = [
   { href: "/admin", label: "Resumen" },

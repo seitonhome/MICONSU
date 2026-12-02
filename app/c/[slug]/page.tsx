@@ -1,3 +1,5 @@
+import { cache } from "react";
+import type { Metadata } from "next";
 import { notFound } from "next/navigation";
 import Link from "next/link";
 import { MapPin, Phone, MessageCircle, Globe } from "lucide-react";
@@ -10,18 +12,38 @@ import { WhatsAppFloatingButton } from "@/components/patterns/whatsapp-floating-
 import { PRACTITIONER_TYPE_LABELS } from "@/lib/auth/roles";
 import { MODALITY_LABELS } from "@/lib/domain/labels";
 
-export default async function ClinicPublicPage({ params }: { params: Promise<{ slug: string }> }) {
-  const { slug } = await params;
+// Una sola consulta por petición para la página y sus metadatos.
+const getPublishedClinic = cache(async (slug: string) => {
   const supabase = await createClient();
-
-  const { data: clinic } = await supabase
+  const { data } = await supabase
     .from("clinics")
     .select("*")
     .eq("slug", slug)
     .eq("is_published", true)
     .is("deleted_at", null)
-    .single();
+    .maybeSingle();
+  return data;
+});
 
+export async function generateMetadata({ params }: { params: Promise<{ slug: string }> }): Promise<Metadata> {
+  const { slug } = await params;
+  const clinic = await getPublishedClinic(slug);
+  if (!clinic) return { title: "Consultorio no encontrado", robots: { index: false } };
+  const description = clinic.description?.slice(0, 160) || `Reserva tu cita en ${clinic.commercial_name} en línea.`;
+  return {
+    title: { absolute: `${clinic.commercial_name} · Reserva tu cita` },
+    description,
+    alternates: { canonical: `/c/${clinic.slug}` },
+    robots: clinic.is_demo ? { index: false } : undefined,
+    openGraph: { title: clinic.commercial_name, description, url: `/c/${clinic.slug}`, type: "website", locale: "es_CO" },
+  };
+}
+
+export default async function ClinicPublicPage({ params }: { params: Promise<{ slug: string }> }) {
+  const { slug } = await params;
+  const supabase = await createClient();
+
+  const clinic = await getPublishedClinic(slug);
   if (!clinic) notFound();
 
   const [{ data: branding }, { data: professionals }, { data: locations }, { data: categories }, { data: services }, { data: reviewRows }] =
@@ -131,7 +153,7 @@ export default async function ClinicPublicPage({ params }: { params: Promise<{ s
               </a>
             )}
             {clinic.website_url && (
-              <a href={clinic.website_url} target="_blank" className="flex items-center gap-1 hover:text-foreground">
+              <a href={clinic.website_url} target="_blank" rel="noopener noreferrer" className="flex items-center gap-1 hover:text-foreground">
                 <Globe className="size-4" /> Sitio web
               </a>
             )}

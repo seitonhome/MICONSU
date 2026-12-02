@@ -1,9 +1,12 @@
+import type { Metadata } from "next";
 import Link from "next/link";
 import { CheckCircle2, Circle } from "lucide-react";
 import { getOnboardingContext, computeStepCompletion, progressPercent } from "./_lib/context";
 import { ONBOARDING_STEPS } from "./_lib/steps";
 import { Progress } from "@/components/ui/progress";
 import { cn } from "@/lib/utils";
+
+export const metadata: Metadata = { robots: { index: false, follow: false } };
 
 export default async function OnboardingLayout({ children }: { children: React.ReactNode }) {
   const ctx = await getOnboardingContext();

@@ -32,7 +32,7 @@ Configurable en minutos con un asistente guiado paso a paso — no necesitas sab
 
 Ideal para: médicos generales y especialistas, odontólogos, psicólogos y psiquiatras, fisioterapeutas, nutricionistas, terapeutas, medicina alternativa e integrativa, y centros de bienestar.
 
-**$39 USD al año, incluye soporte.** Se renueva anualmente; si no renuevas, el sistema se pausa pero nunca perdés tus datos — siempre puedes descargarlos. Garantía Hotmart de 7 días.
+**$39 USD al año, incluye soporte.** Se renueva anualmente; si no renuevas, el sistema se pausa pero nunca pierdes tus datos — siempre puedes descargarlos. Garantía Hotmart de 7 días.
 
 ## Categoría sugerida en Hotmart
 Software / SaaS → Salud y bienestar (o "Negocios" si Hotmart no tiene subcategoría de salud/software)

@@ -25,7 +25,7 @@ export const CONSENT_TEMPLATES: Record<ConsentDocumentType, { title: string; bod
   },
   informed_consent_general: {
     title: "Consentimiento informado general",
-    body: `He sido informado(a) sobre las características generales del servicio que voy a recibir, incluyendo su naturaleza, duración aproximada y recomendaciones previas. Entiendo que este servicio no reemplaza una valoración médica, odontológica, psicológica o psiquiátrica cuando esta sea necesaria, y que puedo solicitar información adicional antes de continuar.`,
+    body: `He recibido información sobre las características generales del servicio que voy a recibir, incluyendo su naturaleza, duración aproximada y recomendaciones previas. Entiendo que este servicio no reemplaza una valoración médica, odontológica, psicológica o psiquiátrica cuando esta sea necesaria, y que puedo solicitar información adicional antes de continuar.`,
   },
   teleconsultation_consent: {
     title: "Consentimiento para teleconsulta",
@@ -33,7 +33,7 @@ export const CONSENT_TEMPLATES: Record<ConsentDocumentType, { title: string; bod
   },
   service_specific_consent: {
     title: "Consentimiento específico del servicio",
-    body: `He sido informado(a) sobre las particularidades de este servicio específico, sus recomendaciones previas y posteriores, y acepto continuar bajo esas condiciones. Cada profesional es responsable del alcance, formación, habilitación y cumplimiento normativo de los servicios que ofrece.`,
+    body: `He recibido información sobre las particularidades de este servicio específico, sus recomendaciones previas y posteriores, y acepto continuar bajo esas condiciones. Cada profesional es responsable del alcance, formación, habilitación y cumplimiento normativo de los servicios que ofrece.`,
   },
   cancellation_policy: {
     title: "Política de cancelación",

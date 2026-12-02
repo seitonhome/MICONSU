@@ -24,31 +24,43 @@ export default async function DemoVerticalPage({ params }: { params: Promise<{ v
   const { vertical } = await params;
   const supabase = await createClient();
 
-  const { data: profile } = isValidVertical(vertical)
+  const { data: profile, error: profileError } = isValidVertical(vertical)
     ? await supabase
         .from("demo_data_profiles")
         .select("clinic_id, display_name")
         .eq("vertical_key", vertical)
         .eq("is_active", true)
         .maybeSingle()
-    : { data: null };
+    : { data: null, error: null };
+  if (profileError) console.error("demo: demo_data_profiles", profileError.message);
 
   if (!profile) {
     return (
-      <div className="flex min-h-screen flex-col items-center justify-center gap-4 px-4 text-center">
+      <main className="flex min-h-screen flex-col items-center justify-center gap-4 px-4 text-center">
         <h1 className="text-2xl font-semibold">
           La demo de {VERTICAL_LABELS[vertical] ?? vertical} está en camino
         </h1>
         <p className="max-w-md text-muted-foreground">
-          Por ahora puedes ver el sistema completo funcionando en nuestra demo de medicina alternativa.
+          {vertical === "alternativa"
+            ? "Estamos preparando la demo. Mientras tanto, puedes comprar Mi Consultorio Pro con garantía de 7 días."
+            : "Por ahora puedes ver el sistema completo funcionando en nuestra demo de medicina alternativa."}
         </p>
-        <div className="flex gap-3">
-          <Button render={<Link href="/demo/alternativa" />}>Ver demo de medicina alternativa</Button>
-          <Button variant="outline" render={<Link href="https://pay.hotmart.com/M107069141P" target="_blank" rel="noopener noreferrer" />}>
+        <div className="flex w-full max-w-md flex-col gap-3 sm:w-auto sm:max-w-none sm:flex-row">
+          {/* Sin enlace a sí misma: si la demo de alternativa tampoco existe, no se muestra. */}
+          {vertical !== "alternativa" && (
+            <Button className="h-11 whitespace-normal" render={<Link href="/demo/alternativa" />}>
+              Ver demo de medicina alternativa
+            </Button>
+          )}
+          <Button
+            variant="outline"
+            className="h-11 whitespace-normal"
+            render={<a href="https://pay.hotmart.com/M107069141P" target="_blank" rel="noopener noreferrer" />}
+          >
             Comprar Mi Consultorio Pro
           </Button>
         </div>
-      </div>
+      </main>
     );
   }
 

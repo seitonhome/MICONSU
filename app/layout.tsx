@@ -15,6 +15,7 @@ const geistMono = Geist_Mono({
 });
 
 export const metadata: Metadata = {
+  metadataBase: new URL(process.env.NEXT_PUBLIC_APP_URL || "https://mcpro.seitonhome.com"),
   title: {
     default: "Mi Consultorio Pro",
     template: "%s · Mi Consultorio Pro",
@@ -44,7 +45,7 @@ export default function RootLayout({
       <body className="min-h-full flex flex-col">
         <div
           aria-hidden
-          className="pointer-events-none fixed inset-0 -z-10 bg-[url('/mcprobg.png')] bg-cover bg-center opacity-[0.08]"
+          className="pointer-events-none fixed inset-0 -z-10 bg-[url('/mcprobg.webp')] bg-cover bg-center opacity-[0.08]"
         />
         <TooltipProvider>{children}</TooltipProvider>
         <Toaster />
