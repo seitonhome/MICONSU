@@ -14,6 +14,7 @@ export default async function AppLayout({ children }: { children: React.ReactNod
 
   let clinicName = "Tu consultorio";
   let logoUrl: string | null = null;
+  let publicPath: string | null = null;
   let visualTheme: VisualTheme = "clinico_moderno";
   let primaryColor: string | null = null;
   let secondaryColor: string | null = null;
@@ -28,7 +29,7 @@ export default async function AppLayout({ children }: { children: React.ReactNod
 
   if (profile.clinicId) {
     const [{ data: clinic }, { data: branding }, entitlements] = await Promise.all([
-      supabase.from("clinics").select("commercial_name").eq("id", profile.clinicId).single(),
+      supabase.from("clinics").select("commercial_name, slug, is_published").eq("id", profile.clinicId).single(),
       supabase
         .from("clinic_branding")
         .select("visual_theme, primary_color, secondary_color, logo_url")
@@ -37,6 +38,7 @@ export default async function AppLayout({ children }: { children: React.ReactNod
       getClinicEntitlements(profile.clinicId),
     ]);
     clinicName = clinic?.commercial_name ?? clinicName;
+    publicPath = clinic?.is_published && clinic.slug ? `/c/${clinic.slug}` : null;
     logoUrl = branding?.logo_url ?? null;
     visualTheme = (branding?.visual_theme as VisualTheme) ?? visualTheme;
     primaryColor = branding?.primary_color ?? null;
@@ -73,6 +75,7 @@ export default async function AppLayout({ children }: { children: React.ReactNod
       <DashboardShell
         clinicName={clinicName}
         logoUrl={logoUrl}
+        publicPath={publicPath}
         role={profile.role}
         fullName={profile.fullName || "Sin nombre"}
         entitlements={navEntitlements}

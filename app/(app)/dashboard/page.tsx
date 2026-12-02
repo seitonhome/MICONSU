@@ -209,8 +209,8 @@ export default async function DashboardPage() {
     <div className="space-y-8">
       <div className="flex flex-wrap items-start justify-between gap-5">
         <div>
-          <p className="text-meta font-semibold text-muted-foreground capitalize">{todayLabel}</p>
-          <h1 className="mt-1.5 text-[1.75rem] font-extrabold tracking-tight text-foreground">Hola, {firstName}</h1>
+          <p className="text-meta font-semibold text-muted-foreground first-letter:uppercase">{todayLabel}</p>
+          <h1 className="mt-1.5 text-[1.75rem] font-bold tracking-tight text-foreground">Hola, {firstName}</h1>
           <p className="mt-1.5 text-base text-muted-foreground">Este es el estado de tu consultorio hoy.</p>
         </div>
         <div className="flex gap-2.5">
@@ -240,7 +240,7 @@ export default async function DashboardPage() {
               <div className="flex size-[38px] shrink-0 items-center justify-center rounded-control bg-secondary">
                 <CalendarDays className="size-[19px] text-primary" strokeWidth={1.7} />
               </div>
-              <p className="text-sm font-semibold text-foreground/90">Agenda de hoy</p>
+              <p className="text-sm font-semibold text-foreground">Agenda de hoy</p>
             </div>
             <Link href="/dashboard/agenda" className="text-meta font-semibold text-primary hover:underline">
               Ver agenda →
@@ -248,17 +248,16 @@ export default async function DashboardPage() {
           </div>
 
           <div className="mt-4.5">
-            <p className="text-kpi leading-none font-extrabold text-foreground">
+            <p className="text-kpi leading-none font-bold tabular-nums text-foreground">
               {todayCount ?? 0} <span className="text-base font-semibold text-muted-foreground">citas hoy</span>
             </p>
             <p className="mt-2 text-sm text-muted-foreground">
               {nextAppointment ? (
                 <>
                   Tu próxima cita es a las{" "}
-                  <strong className="font-semibold text-foreground/90">
+                  <strong className="font-semibold text-foreground">
                     {new Date(nextAppointment.starts_at).toLocaleTimeString("es-CO", { timeZone: "America/Bogota", hour: "2-digit", minute: "2-digit" })}
                   </strong>
-                  .
                 </>
               ) : (
                 "No tienes más citas programadas por ahora."
@@ -271,7 +270,7 @@ export default async function DashboardPage() {
               {todayAppointments.map((a, i) => (
                 <div key={a.id} className="flex items-center gap-3">
                   <span className={cn("size-1.5 shrink-0 rounded-full", AGENDA_DOT_COLORS[i % AGENDA_DOT_COLORS.length])} />
-                  <span className="w-14 text-meta font-semibold text-foreground/90">
+                  <span className="w-14 text-meta font-semibold text-foreground">
                     {new Date(a.starts_at).toLocaleTimeString("es-CO", { timeZone: "America/Bogota", hour: "2-digit", minute: "2-digit" })}
                   </span>
                   <span className="truncate text-meta text-muted-foreground">{serviceNameById.get(a.service_id) ?? "Servicio"}</span>
@@ -288,7 +287,7 @@ export default async function DashboardPage() {
                 <div className="flex size-[38px] shrink-0 items-center justify-center rounded-control bg-secondary">
                   <Wallet className="size-[19px] text-primary" strokeWidth={1.7} />
                 </div>
-                <p className="text-sm font-semibold text-foreground/90">Ingresos del mes</p>
+                <p className="text-sm font-semibold text-foreground">Ingresos del mes</p>
               </div>
               {revenueChangePct !== null && (
                 <Badge
@@ -301,7 +300,7 @@ export default async function DashboardPage() {
               )}
             </div>
 
-            <p className="mt-4 text-3xl font-extrabold tracking-tight text-foreground">
+            <p className="mt-4 text-3xl font-bold tracking-tight tabular-nums text-foreground">
               ${monthRevenue.toLocaleString("es-CO")}
             </p>
 
@@ -319,9 +318,9 @@ export default async function DashboardPage() {
               {pendingPaymentsCount && pendingPaymentsCount > 0 ? (
                 <>
                   <Link href="/dashboard/pagos/conciliacion" className="font-semibold text-primary hover:underline">
-                    {pendingPaymentsCount} pagos
+                    {pendingPaymentsCount === 1 ? "1 pago pendiente" : `${pendingPaymentsCount} pagos pendientes`}
                   </Link>{" "}
-                  pendientes por confirmar
+                  por confirmar
                 </>
               ) : (
                 "No tienes pagos pendientes por confirmar."
@@ -336,7 +335,7 @@ export default async function DashboardPage() {
               <UserPlus className="size-[19px] text-accent-foreground" strokeWidth={1.7} />
             </div>
             <div className="mt-3.5">
-              <p className="text-3xl font-extrabold text-foreground">{newPatientsCount ?? 0}</p>
+              <p className="text-3xl font-bold tabular-nums text-foreground">{newPatientsCount ?? 0}</p>
               <p className="mt-1 text-meta text-muted-foreground">pacientes nuevos este mes</p>
             </div>
           </Card>
@@ -344,25 +343,25 @@ export default async function DashboardPage() {
       </div>
 
       {/* Bento fila 2: franja compacta */}
-      <div className="flex flex-wrap gap-4">
+      <div className="grid grid-cols-2 gap-3 sm:gap-4 lg:grid-cols-5">
         {compactStats.map((stat) => (
-          <Link key={stat.label} href={stat.href} className="min-w-[190px] flex-1">
+          <Link key={stat.label} href={stat.href} className="min-w-0">
             <Card className="h-full gap-2.5 rounded-card border-line p-[18px] shadow-none transition-colors hover:border-primary/30">
               <stat.icon className="size-[18px] text-primary" strokeWidth={1.6} />
-              <p className="text-2xl font-extrabold text-foreground">{stat.value}</p>
+              <p className="text-2xl font-bold tabular-nums text-foreground">{stat.value}</p>
               <p className="text-meta text-muted-foreground">{stat.label}</p>
             </Card>
           </Link>
         ))}
 
-        <Link href="/dashboard/soporte" className="min-w-[230px] flex-[1.4]">
+        <Link href="/dashboard/soporte" className="col-span-2 min-w-0 lg:col-span-1">
           <Card className="h-full flex-row items-center gap-3.5 rounded-card border-line p-[18px] shadow-none transition-colors hover:border-primary/30">
             <div className="flex size-9 shrink-0 items-center justify-center rounded-control bg-accent/[0.22]">
               <ShieldCheck className="size-[18px] text-accent-foreground" strokeWidth={1.6} />
             </div>
             <div className="min-w-0">
-              <p className="truncate text-sm font-semibold text-foreground/90">
-                {lastBackup ? "Último respaldo correcto" : "Aún no hay backups registrados"}
+              <p className="text-sm font-semibold text-foreground">
+                {lastBackup ? "Último respaldo correcto" : "Aún no hay respaldos"}
               </p>
               <p className="mt-0.5 text-xs text-muted-foreground">
                 {lastBackup

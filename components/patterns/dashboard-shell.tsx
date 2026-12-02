@@ -25,6 +25,8 @@ import {
   ListTree,
   BookOpenCheck,
   Menu,
+  Plus,
+  ExternalLink,
 } from "lucide-react";
 import { cn } from "@/lib/utils";
 import { Button } from "@/components/ui/button";
@@ -232,6 +234,7 @@ export function DashboardShell({
   children,
   clinicName,
   logoUrl,
+  publicPath,
   role,
   fullName,
   entitlements,
@@ -239,6 +242,8 @@ export function DashboardShell({
   children: React.ReactNode;
   clinicName: string;
   logoUrl: string | null;
+  /** /c/<slug> si la página pública está publicada. */
+  publicPath: string | null;
   role: AppRole;
   fullName: string;
   entitlements: NavEntitlements;
@@ -253,8 +258,8 @@ export function DashboardShell({
     .toUpperCase();
 
   return (
-    <div className="flex min-h-screen bg-muted/20">
-      <aside className="sticky top-0 hidden h-screen w-64 shrink-0 flex-col overflow-y-auto border-r bg-background md:flex">
+    <div className="flex min-h-screen bg-background">
+      <aside className="sticky top-0 hidden h-screen w-64 shrink-0 flex-col overflow-y-auto border-r border-line bg-card md:flex">
         <div className="flex items-center gap-3 px-6 py-5">
           {logoUrl && (
             // eslint-disable-next-line @next/next/no-img-element
@@ -265,12 +270,29 @@ export function DashboardShell({
             <p className="mt-1 truncate text-lg font-semibold">{clinicName}</p>
           </div>
         </div>
+        <div className="px-3 pb-3">
+          <Button className="w-full" render={<Link href="/dashboard/agenda?nueva=1" />}>
+            <Plus className="size-4" />
+            Nueva cita
+          </Button>
+          {publicPath && (
+            <a
+              href={publicPath}
+              target="_blank"
+              rel="noopener noreferrer"
+              className="mt-1 flex h-9 items-center justify-center gap-1.5 rounded-control text-meta font-medium text-muted-foreground hover:bg-muted hover:text-foreground"
+            >
+              <ExternalLink className="size-3.5" />
+              Ver mi página pública
+            </a>
+          )}
+        </div>
         <NavLinks role={role} entitlements={entitlements} pathname={pathname} />
         <AccountFooter fullName={fullName} role={role} initials={initials} />
       </aside>
 
       <div className="flex min-w-0 flex-1 flex-col">
-        <header className="flex items-center justify-between border-b bg-background px-4 py-3 md:hidden">
+        <header className="sticky top-0 z-30 flex items-center justify-between gap-2 border-b border-line bg-card px-4 py-3 md:hidden">
           <div className="flex min-w-0 items-center gap-2">
             {logoUrl && (
               // eslint-disable-next-line @next/next/no-img-element
@@ -281,9 +303,14 @@ export function DashboardShell({
               <p className="truncate text-base font-semibold">{clinicName}</p>
             </div>
           </div>
-          <Button variant="outline" size="icon" aria-label="Abrir menú" onClick={() => setMobileOpen(true)}>
-            <Menu className="size-4" />
-          </Button>
+          <div className="flex shrink-0 items-center gap-2">
+            <Button size="icon" aria-label="Nueva cita" render={<Link href="/dashboard/agenda?nueva=1" />}>
+              <Plus className="size-4" />
+            </Button>
+            <Button variant="outline" size="icon" aria-label="Abrir menú" onClick={() => setMobileOpen(true)}>
+              <Menu className="size-4" />
+            </Button>
+          </div>
         </header>
 
         <Sheet open={mobileOpen} onOpenChange={setMobileOpen}>
@@ -293,12 +320,23 @@ export function DashboardShell({
             </SheetHeader>
             <div className="flex flex-1 flex-col overflow-y-auto py-3">
               <NavLinks role={role} entitlements={entitlements} pathname={pathname} onNavigate={() => setMobileOpen(false)} />
+              {publicPath && (
+                <a
+                  href={publicPath}
+                  target="_blank"
+                  rel="noopener noreferrer"
+                  className="mx-3 mt-2 flex h-11 items-center gap-2 rounded-control px-3 text-sm font-medium text-muted-foreground hover:bg-muted hover:text-foreground"
+                >
+                  <ExternalLink className="size-4" />
+                  Ver mi página pública
+                </a>
+              )}
             </div>
             <AccountFooter fullName={fullName} role={role} initials={initials} />
           </SheetContent>
         </Sheet>
 
-        <main className="flex-1 p-4 md:p-8">{children}</main>
+        <main className="mx-auto w-full max-w-7xl flex-1 p-4 md:p-8">{children}</main>
       </div>
     </div>
   );

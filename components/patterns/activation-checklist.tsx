@@ -11,7 +11,7 @@ export function ActivationChecklist({ completion, percent }: { completion: StepC
     <div className="rounded-2xl border border-dashed p-4">
       <div className="flex flex-wrap items-center justify-between gap-2">
         <p className="text-sm font-medium">
-          Tu consultorio está {percent}% configurado — {pending.length} paso{pending.length === 1 ? "" : "s"} por terminar.
+          Tu consultorio está {percent}% listo. Te falta{pending.length === 1 ? "" : "n"} {pending.length} paso{pending.length === 1 ? "" : "s"}.
         </p>
         <Link href={`/onboarding/${pending[0].id}`} className="text-sm font-medium text-primary underline underline-offset-4">
           Continuar configuración
