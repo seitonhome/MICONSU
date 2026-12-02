@@ -2,14 +2,22 @@ import { cache } from "react";
 import type { Metadata } from "next";
 import { notFound } from "next/navigation";
 import Link from "next/link";
+import { CalendarCheck, ChevronLeft, GraduationCap } from "lucide-react";
 import { createClient, createAdminClient } from "@/lib/supabase/server";
 import { ThemeProvider, type VisualTheme } from "@/components/themes/theme-provider";
-import { Button } from "@/components/ui/button";
 import { Avatar, AvatarFallback, AvatarImage } from "@/components/ui/avatar";
 import { ReviewList, type PublicReview } from "@/components/patterns/review-list";
 import { WhatsAppFloatingButton } from "@/components/patterns/whatsapp-floating-button";
+import {
+  bookingHref,
+  initials,
+  PrimaryCta,
+  RatingSummary,
+  ServiceRows,
+  VerifiedBadge,
+  WhatsAppButton,
+} from "@/components/patterns/public-page";
 import { PRACTITIONER_TYPE_LABELS } from "@/lib/auth/roles";
-import { MODALITY_LABELS } from "@/lib/domain/labels";
 
 // Profesional activo de un consultorio publicado; una consulta por petición.
 const getPublicProfessional = cache(async (slug: string) => {
@@ -114,77 +122,102 @@ export default async function ProfessionalPublicPage({ params }: { params: Promi
   }
 
   const { data: services } = await servicesQuery;
+  const svcs = services ?? [];
+  const role = professional.specialty_label || PRACTITIONER_TYPE_LABELS[professional.practitioner_type];
+  const ctaHref = bookingHref(clinic.slug, svcs, professional.id);
+  const whatsappMessage = `Hola, te escribo desde la página de ${professional.full_name} en ${clinic.commercial_name}. Quiero hacerte una pregunta.`;
 
   return (
     <ThemeProvider
       theme={(branding?.visual_theme as VisualTheme) ?? "clinico_moderno"}
       primaryColor={branding?.primary_color}
       secondaryColor={branding?.secondary_color}
-      className="min-h-screen bg-background"
+      fontStyle={branding?.font_style}
+      className="min-h-screen bg-background text-foreground"
     >
-      <header className="border-b bg-background">
-        <div className="mx-auto max-w-2xl px-4 py-10 text-center">
-          <Avatar size="lg" className="mx-auto size-24">
-            <AvatarImage src={professional.photo_url ?? undefined} alt={professional.full_name} />
-            <AvatarFallback className="text-lg">{professional.full_name.slice(0, 2).toUpperCase()}</AvatarFallback>
-          </Avatar>
-          <h1 className="mt-4 text-2xl font-semibold">{professional.full_name}</h1>
-          <p className="mt-1 text-muted-foreground">
-            {professional.specialty_label || PRACTITIONER_TYPE_LABELS[professional.practitioner_type]}
-          </p>
-          {professional.bio && <p className="mx-auto mt-4 max-w-lg text-sm text-muted-foreground">{professional.bio}</p>}
-          <p className="mt-2 text-xs text-muted-foreground">
-            En <Link href={`/c/${clinic.slug}`} className="underline underline-offset-4">{clinic.commercial_name}</Link>
-          </p>
-        </div>
-      </header>
+      <div className="mx-auto max-w-3xl px-4 pb-24 sm:px-6">
+        <nav className="pt-4" aria-label="Volver">
+          <Link
+            href={`/c/${clinic.slug}`}
+            className="inline-flex min-h-11 items-center gap-1 text-sm font-medium text-muted-foreground hover:text-foreground"
+          >
+            <ChevronLeft className="size-4" aria-hidden /> {clinic.commercial_name}
+          </Link>
+        </nav>
 
-      <main className="mx-auto max-w-2xl space-y-10 px-4 py-10">
-        {credentials && credentials.length > 0 && (
-          <section>
-            <h2 className="mb-3 text-sm font-semibold uppercase tracking-wide text-muted-foreground">Formación y credenciales</h2>
-            <ul className="space-y-1 text-sm">
-              {credentials.map((c) => (
-                <li key={c.id}>
-                  {c.title}
-                  {c.issuing_entity ? ` — ${c.issuing_entity}` : ""}
-                </li>
-              ))}
-            </ul>
-          </section>
-        )}
+        <header className="pt-4 pb-10">
+          <div className="flex flex-col gap-5 sm:flex-row sm:items-center">
+            <Avatar className="size-24 sm:size-28">
+              <AvatarImage src={professional.photo_url ?? undefined} alt="" />
+              <AvatarFallback className="bg-primary-soft text-2xl font-semibold text-primary">
+                {initials(professional.full_name)}
+              </AvatarFallback>
+            </Avatar>
+            <div className="min-w-0">
+              <p className="text-meta font-medium tracking-[0.06em] text-muted-foreground uppercase">{role}</p>
+              <h1 className="mt-1 font-display text-[1.75rem] leading-tight font-semibold tracking-tight text-balance sm:text-4xl">
+                {professional.full_name}
+              </h1>
+              {(reviews.length > 0 || (credentials ?? []).length > 0) && (
+                <div className="mt-3 flex flex-wrap items-center gap-x-4 gap-y-2">
+                  <RatingSummary ratings={reviews.map((r) => r.rating)} />
+                  {(credentials ?? []).length > 0 && <VerifiedBadge>Registro verificado</VerifiedBadge>}
+                </div>
+              )}
+            </div>
+          </div>
 
-        <section>
-          <h2 className="mb-3 text-sm font-semibold uppercase tracking-wide text-muted-foreground">Servicios</h2>
-          {!services || services.length === 0 ? (
-            <p className="text-sm text-muted-foreground">Aún no hay servicios publicados.</p>
-          ) : (
-            <ul className="divide-y rounded-xl border">
-              {services.map((s) => (
-                <li key={s.id} className="flex items-center justify-between gap-4 px-4 py-4">
-                  <div className="min-w-0">
-                    <p className="font-medium">{s.name}</p>
-                    <p className="mt-1 text-xs text-muted-foreground">
-                      {s.duration_minutes} min · {MODALITY_LABELS[s.modality]}
-                      {s.price_visible && s.price > 0 ? ` · $${Number(s.price).toLocaleString("es-CO")}` : ""}
-                    </p>
-                  </div>
-                  <Button render={<Link href={`/c/${clinic.slug}/reservar/${s.id}?professional=${professional.id}`} />}>
-                    Reservar
-                  </Button>
-                </li>
-              ))}
-            </ul>
+          {professional.bio && (
+            <p className="mt-6 max-w-[60ch] text-base leading-relaxed text-muted-foreground sm:text-lg">{professional.bio}</p>
           )}
-        </section>
 
-        <ReviewList reviews={reviews} />
-      </main>
+          <div className="mt-6 flex flex-col gap-3 sm:flex-row">
+            <PrimaryCta href={ctaHref} className="w-full sm:w-auto">
+              <CalendarCheck className="size-5" aria-hidden /> Reservar cita
+            </PrimaryCta>
+            <WhatsAppButton phone={clinic.whatsapp_number} message={whatsappMessage} className="w-full sm:w-auto" />
+          </div>
+        </header>
 
-      <WhatsAppFloatingButton
-        phone={clinic.whatsapp_number}
-        message={`Hola, te escribo desde tu página de ${clinic.commercial_name}. Quiero hacerte una pregunta.`}
-      />
+        <main className="space-y-12">
+          {credentials && credentials.length > 0 && (
+            <section aria-labelledby="formacion-title">
+              <h2 id="formacion-title" className="mb-4 font-display text-xl font-semibold tracking-tight">
+                Formación y registro
+              </h2>
+              <ul className="divide-y divide-line rounded-card border border-line bg-card shadow-card">
+                {credentials.map((c) => (
+                  <li key={c.id} className="flex items-start gap-3 px-4 py-3.5 sm:px-5">
+                    <GraduationCap className="mt-0.5 size-5 shrink-0 text-primary" aria-hidden />
+                    <div className="min-w-0 text-sm">
+                      <p className="font-semibold text-foreground">{c.title}</p>
+                      {c.issuing_entity && <p className="text-muted-foreground">{c.issuing_entity}</p>}
+                    </div>
+                  </li>
+                ))}
+              </ul>
+            </section>
+          )}
+
+          <ReviewList reviews={reviews} title="Lo que dicen sus pacientes" />
+
+          <section id="servicios" aria-labelledby="servicios-title" className="scroll-mt-6">
+            <h2 id="servicios-title" className="mb-1 font-display text-xl font-semibold tracking-tight">
+              Servicios
+            </h2>
+            <p className="mb-5 text-sm text-muted-foreground">Toca un servicio para ver los horarios y reservar.</p>
+            {svcs.length === 0 ? (
+              <p className="rounded-card border border-dashed border-line-strong/50 p-5 text-sm text-muted-foreground">
+                Todavía no hay servicios publicados. Escribe por WhatsApp para agendar.
+              </p>
+            ) : (
+              <ServiceRows services={svcs} slug={clinic.slug} professionalId={professional.id} />
+            )}
+          </section>
+        </main>
+      </div>
+
+      <WhatsAppFloatingButton phone={clinic.whatsapp_number} message={whatsappMessage} />
     </ThemeProvider>
   );
 }
