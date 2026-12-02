@@ -32,6 +32,7 @@ export function AppointmentDialog({
   defaultDate,
   defaultTime,
   defaultProfessionalId,
+  defaultPatientId,
   defaultOpen = false,
 }: {
   professionals: Professional[];
@@ -41,6 +42,7 @@ export function AppointmentDialog({
   defaultDate: string;
   defaultTime?: string;
   defaultProfessionalId?: string;
+  defaultPatientId?: string;
   /** Abre el diálogo al cargar (?nueva=1 desde el botón global o un hueco de la cuadrícula). */
   defaultOpen?: boolean;
 }) {
@@ -172,7 +174,7 @@ export function AppointmentDialog({
             {patientMode === "existing" ? (
               <div className="space-y-2">
                 <Label htmlFor="patient_id">Paciente</Label>
-                <Select name="patient_id" defaultValue={patients[0]?.id}>
+                <Select name="patient_id" defaultValue={defaultPatientId ?? patients[0]?.id}>
                   <SelectTrigger id="patient_id" className="w-full">
                     <SelectValue>
                       {(value: string) => patients.find((p) => p.id === value)?.full_name ?? value}

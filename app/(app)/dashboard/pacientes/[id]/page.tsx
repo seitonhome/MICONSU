@@ -1,6 +1,6 @@
 import { notFound } from "next/navigation";
 import Link from "next/link";
-import { ArrowLeft, ShieldAlert } from "lucide-react";
+import { ArrowLeft, CalendarPlus, ShieldAlert } from "lucide-react";
 import { requireRole } from "@/lib/auth/session";
 import { createClient } from "@/lib/supabase/server";
 import { Button } from "@/components/ui/button";
@@ -82,43 +82,116 @@ export default async function PatientDetailPage({ params }: { params: Promise<{ 
 
   const canManage = profile.role !== "professional";
 
+  // Resumen de arriba: lo que se necesita saber antes de atender o llamar.
+  const now = Date.now();
+  const dateFmt = (iso: string, withTime = false) =>
+    new Date(iso).toLocaleString("es-CO", {
+      timeZone: "America/Bogota",
+      day: "numeric",
+      month: "short",
+      ...(withTime ? { hour: "2-digit", minute: "2-digit" } : { year: "numeric" }),
+    });
+  const activeStatuses = ["cancelled", "expired", "no_show", "rescheduled"];
+  const nextAppt = (appointments ?? [])
+    .filter((a) => new Date(a.starts_at).getTime() >= now && !activeStatuses.includes(a.status))
+    .sort((a, b) => a.starts_at.localeCompare(b.starts_at))[0];
+  const lastVisit = (appointments ?? []).find((a) => a.status === "completed" && new Date(a.starts_at).getTime() < now);
+  const pendingBalance = (paymentIntents ?? [])
+    .filter((pi) => ["pending", "pending_confirmation", "manual_review"].includes(pi.status))
+    .reduce((sum, pi) => sum + Number(pi.amount), 0);
+  const activeConsents = (consentRecords ?? []).filter((c) => !c.revoked_at).length;
+  const age = patient.birth_date
+    ? Math.floor((now - new Date(`${patient.birth_date}T12:00:00-05:00`).getTime()) / (365.25 * 24 * 3600 * 1000))
+    : null;
+  const initials = patient.full_name
+    .split(/\s+/)
+    .slice(0, 2)
+    .map((w) => w[0]?.toUpperCase() ?? "")
+    .join("");
+  const summary = [
+    {
+      label: "Próxima cita",
+      value: nextAppt ? dateFmt(nextAppt.starts_at, true) : "Sin agendar",
+      hint: nextAppt ? serviceById.get(nextAppt.service_id) : undefined,
+    },
+    { label: "Última visita", value: lastVisit ? dateFmt(lastVisit.starts_at) : "Ninguna aún" },
+    {
+      label: "Saldo pendiente",
+      value: pendingBalance > 0 ? `$${pendingBalance.toLocaleString("es-CO")}` : "Al día",
+      tone: pendingBalance > 0 ? "text-warning" : undefined,
+    },
+    {
+      label: "Consentimientos",
+      value: activeConsents > 0 ? `${activeConsents} vigente${activeConsents === 1 ? "" : "s"}` : "Ninguno firmado",
+      tone: activeConsents === 0 ? "text-warning" : undefined,
+    },
+  ];
+
   return (
     <div className="space-y-6">
       <Button variant="ghost" size="sm" render={<Link href="/dashboard/pacientes" />}>
         <ArrowLeft className="size-4" /> Pacientes
       </Button>
 
-      <div className="flex flex-wrap items-center justify-between gap-4">
-        <div>
-          <h1 className="text-2xl font-extrabold tracking-tight text-foreground">{patient.full_name}</h1>
-          <p className="mt-1 text-sm text-muted-foreground">
-            {[patient.phone, patient.email, patient.city, patient.insurance_provider ? `EPS: ${patient.insurance_provider}` : null]
-              .filter(Boolean)
-              .join(" · ") || "Sin datos de contacto"}
-          </p>
-        </div>
-        <div className="flex items-center gap-2">
-          {whatsappHref && (
-            <Button
-              className="border-transparent bg-[#25D366] text-[#14212b] hover:bg-[#1ebe5b]"
-              render={<a href={whatsappHref} target="_blank" rel="noreferrer" />}
+      <section className="rounded-feature border border-line bg-card p-5 shadow-card sm:p-6">
+        <div className="flex flex-wrap items-start justify-between gap-4">
+          <div className="flex min-w-0 items-center gap-4">
+            <span
+              aria-hidden
+              className="grid size-14 shrink-0 place-items-center rounded-full bg-primary-soft text-lg font-semibold text-primary"
             >
-              <WhatsAppIcon className="size-4" />
-              Contactar por WhatsApp
+              {initials}
+            </span>
+            <div className="min-w-0">
+              <h1 className="truncate text-2xl font-bold tracking-tight text-foreground">{patient.full_name}</h1>
+              <p className="mt-1 text-sm text-muted-foreground">
+                {[
+                  age !== null ? `${age} años` : null,
+                  patient.document_number ? `${patient.document_type ?? "Doc."} ${patient.document_number}` : null,
+                  patient.phone,
+                  patient.email,
+                  patient.city,
+                  patient.insurance_provider ? `EPS: ${patient.insurance_provider}` : null,
+                ]
+                  .filter(Boolean)
+                  .join(" · ") || "Sin datos de contacto"}
+              </p>
+            </div>
+          </div>
+          <div className="flex flex-wrap items-center gap-2">
+            <Button render={<Link href={`/dashboard/agenda?nueva=1&patient=${id}`} />}>
+              <CalendarPlus className="size-4" />
+              Agendar cita
             </Button>
-          )}
-          {(profile.role === "clinic_owner" || profile.role === "professional") && (
-            <Button variant="outline" render={<Link href={`/dashboard/clinico/${id}`} />}>
-              <ShieldAlert className="size-4" />
-              Historia clínica
-            </Button>
-          )}
-          {canManage && <PatientDialog patient={patient} />}
+            {whatsappHref && (
+              <Button variant="outline" render={<a href={whatsappHref} target="_blank" rel="noopener noreferrer" />}>
+                <WhatsAppIcon className="size-4 text-[#128c4a]" />
+                WhatsApp
+              </Button>
+            )}
+            {(profile.role === "clinic_owner" || profile.role === "professional") && (
+              <Button variant="outline" render={<Link href={`/dashboard/clinico/${id}`} />}>
+                <ShieldAlert className="size-4" />
+                Historia clínica
+              </Button>
+            )}
+            {canManage && <PatientDialog patient={patient} />}
+          </div>
         </div>
-      </div>
+
+        <dl className="mt-5 grid grid-cols-2 gap-px overflow-hidden rounded-card border border-line bg-line lg:grid-cols-4">
+          {summary.map((item) => (
+            <div key={item.label} className="bg-card px-4 py-3">
+              <dt className="text-xs font-medium text-muted-foreground">{item.label}</dt>
+              <dd className={`mt-1 text-base font-semibold tabular-nums ${item.tone ?? "text-foreground"}`}>{item.value}</dd>
+              {item.hint && <dd className="truncate text-xs text-muted-foreground">{item.hint}</dd>}
+            </div>
+          ))}
+        </dl>
+      </section>
 
       <Tabs defaultValue="citas">
-        <TabsList>
+        <TabsList className="max-w-full justify-start overflow-x-auto">
           <TabsTrigger value="citas">Citas</TabsTrigger>
           <TabsTrigger value="pagos">Pagos</TabsTrigger>
           <TabsTrigger value="consentimientos">Consentimientos</TabsTrigger>
@@ -134,9 +207,9 @@ export default async function PatientDetailPage({ params }: { params: Promise<{ 
               {appointments.map((a) => (
                 <li key={a.id} className="flex items-center justify-between gap-4 px-5 py-4">
                   <div>
-                    <p className="text-sm font-semibold text-foreground/90">{serviceById.get(a.service_id) ?? "Servicio"}</p>
+                    <p className="text-sm font-semibold text-foreground">{serviceById.get(a.service_id) ?? "Servicio"}</p>
                     <p className="text-xs text-muted-foreground">
-                      {new Date(a.starts_at).toLocaleString("es-CO")} · {professionalById.get(a.professional_id) ?? "Profesional"}
+                      {dateFmt(a.starts_at, true)} · {professionalById.get(a.professional_id) ?? "Profesional"}
                     </p>
                   </div>
                   <Badge variant="outline" className={APPOINTMENT_STATUS_BADGE_CLASS[a.status] ?? BADGE_OUTLINE}>
@@ -156,7 +229,7 @@ export default async function PatientDetailPage({ params }: { params: Promise<{ 
               {paymentIntents.map((pi) => (
                 <li key={pi.id} className="flex items-center justify-between gap-4 px-5 py-4">
                   <div>
-                    <p className="text-sm font-semibold text-foreground/90">${Number(pi.amount).toLocaleString("es-CO")}</p>
+                    <p className="text-sm font-semibold text-foreground">${Number(pi.amount).toLocaleString("es-CO")}</p>
                     <p className="text-xs text-muted-foreground">
                       {pi.kind === "deposit" ? "Anticipo" : "Pago completo"} · {new Date(pi.created_at).toLocaleDateString("es-CO", { timeZone: "America/Bogota" })}
                     </p>
@@ -178,7 +251,7 @@ export default async function PatientDetailPage({ params }: { params: Promise<{ 
               {consentRecords.map((c) => (
                 <li key={c.id} className="flex items-center justify-between gap-2 px-5 py-4">
                   <div>
-                    <p className="text-sm font-semibold text-foreground/90">{consentDocById.get(c.document_id) ?? "Documento"}</p>
+                    <p className="text-sm font-semibold text-foreground">{consentDocById.get(c.document_id) ?? "Documento"}</p>
                     <p className="text-xs text-muted-foreground">
                       Aceptado el {new Date(c.accepted_at).toLocaleString("es-CO")} (v{c.document_version})
                     </p>

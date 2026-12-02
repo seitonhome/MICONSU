@@ -199,6 +199,7 @@ export default async function AgendaPage({
             defaultDate={date}
             defaultTime={params.time && /^\d{2}:\d{2}$/.test(params.time) ? params.time : undefined}
             defaultProfessionalId={params.for ?? (professionalFilter || undefined)}
+            defaultPatientId={patientFilter || undefined}
             defaultOpen={params.nueva === "1"}
           />
         </div>
