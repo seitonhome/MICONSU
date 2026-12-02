@@ -2327,6 +2327,57 @@ export type Database = {
         };
         Relationships: [];
       };
+      platform_admins: {
+        Row: {
+          user_id: string;
+          role: Database["public"]["Enums"]["app_role"];
+          note: string | null;
+          created_at: string;
+        };
+        Insert: {
+          user_id: string;
+          role?: Database["public"]["Enums"]["app_role"];
+          note?: string | null;
+          created_at?: string;
+        };
+        Update: {
+          user_id?: string;
+          role?: Database["public"]["Enums"]["app_role"];
+          note?: string | null;
+          created_at?: string;
+        };
+        Relationships: [];
+      };
+      purchase_tokens: {
+        Row: {
+          token_hash: string;
+          email: string;
+          hotmart_transaction: string | null;
+          created_at: string;
+          expires_at: string;
+          used_at: string | null;
+          used_by: string | null;
+        };
+        Insert: {
+          token_hash: string;
+          email: string;
+          hotmart_transaction?: string | null;
+          created_at?: string;
+          expires_at?: string;
+          used_at?: string | null;
+          used_by?: string | null;
+        };
+        Update: {
+          token_hash?: string;
+          email?: string;
+          hotmart_transaction?: string | null;
+          created_at?: string;
+          expires_at?: string;
+          used_at?: string | null;
+          used_by?: string | null;
+        };
+        Relationships: [];
+      };
       rate_limit_attempts: {
         Row: {
           id: string;
@@ -2408,7 +2459,7 @@ export type Database = {
         Returns: string | null;
       };
       create_clinic_and_assign_owner: {
-        Args: { p_commercial_name: string; p_slug: string };
+        Args: { p_commercial_name: string; p_slug: string; p_token: string };
         Returns: Database["public"]["Tables"]["clinics"]["Row"];
       };
       claim_patient_records: {

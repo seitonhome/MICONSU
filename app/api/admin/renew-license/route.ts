@@ -1,6 +1,7 @@
 import { NextResponse, type NextRequest } from "next/server";
 import { createAdminClient } from "@/lib/supabase/server";
 import { logAudit } from "@/lib/security/audit";
+import { safeEqual } from "@/lib/security/safe-equal";
 
 /**
  * Extiende la licencia anual de un consultorio 1 año, llamado por el webhook
@@ -17,7 +18,7 @@ export async function POST(request: NextRequest) {
   if (!secret) {
     return NextResponse.json({ error: "RENEWAL_WEBHOOK_SECRET no configurado." }, { status: 500 });
   }
-  if (request.headers.get("x-renewal-secret") !== secret) {
+  if (!safeEqual(request.headers.get("x-renewal-secret"), secret)) {
     return NextResponse.json({ error: "No autorizado." }, { status: 401 });
   }
 
@@ -33,7 +34,7 @@ export async function POST(request: NextRequest) {
     .from("profiles")
     .select("id, clinic_id")
     .eq("role", "clinic_owner")
-    .ilike("email", email)
+    .eq("email", email)
     .not("clinic_id", "is", null)
     .maybeSingle();
 

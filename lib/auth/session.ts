@@ -32,10 +32,19 @@ export async function getCurrentProfile(): Promise<CurrentProfile | null> {
 
   if (!profile) return null;
 
+  // Roles de plataforma solo valen si el usuario está en la lista blanca
+  // (platform_admins). current_role() ya lo aplica en la base; si la consulta
+  // falla, se trata como paciente (falla cerrado).
+  let role = profile.role;
+  if (role === "super_admin" || role === "support_agent") {
+    const { data: effectiveRole, error } = await supabase.rpc("current_role");
+    role = !error && effectiveRole === role ? role : "patient";
+  }
+
   return {
     id: profile.id,
     clinicId: profile.clinic_id,
-    role: profile.role,
+    role,
     fullName: profile.full_name,
     email: profile.email,
     isActive: profile.is_active,

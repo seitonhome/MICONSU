@@ -3,9 +3,14 @@
 import { redirect } from "next/navigation";
 import { createClient } from "@/lib/supabase/server";
 import { registerSchema } from "@/lib/validation/auth";
-import { slugify } from "@/lib/utils/slugify";
-import { checkRateLimit, getClientIp } from "@/lib/security/rate-limit";
+import { checkRateLimit, getClientIp, rateLimitMessage } from "@/lib/security/rate-limit";
+import { verifyTurnstile } from "@/lib/security/turnstile";
+import { findValidPurchaseToken } from "@/lib/auth/purchase-token";
+import { createClinicWithPurchaseToken } from "@/lib/auth/create-clinic";
 import type { AuthActionState } from "@/app/login/actions";
+
+const INVALID_LINK =
+  "Este enlace de registro ya se usó o venció. Escríbenos desde el correo de tu compra y te enviamos uno nuevo.";
 
 export async function register(
   _prevState: AuthActionState | undefined,
@@ -16,18 +21,27 @@ export async function register(
     clinicName: formData.get("clinicName"),
     email: formData.get("email"),
     password: formData.get("password"),
+    token: formData.get("token"),
   });
 
   if (!parsed.success) {
     return { error: parsed.error.issues[0]?.message ?? "Datos inválidos." };
   }
 
-  const { fullName, clinicName, email, password } = parsed.data;
+  const { fullName, clinicName, email, password, token } = parsed.data;
 
   const ip = await getClientIp();
-  const ok = await checkRateLimit(`register:ip:${ip}`, { max: 5, windowSeconds: 3600 });
-  if (!ok) {
-    return { error: "Demasiados intentos de registro. Espera un momento antes de volver a intentar." };
+  const rate = await checkRateLimit(`register:ip:${ip}`, { max: 5, windowSeconds: 3600 });
+  if (rate !== "ok") return { error: rateLimitMessage(rate) };
+  if (!(await verifyTurnstile(formData, ip))) {
+    return { error: "No pudimos verificar que eres una persona. Recarga la página e intenta de nuevo." };
+  }
+
+  // La compra manda: el token debe existir, estar vigente y ser del mismo correo.
+  const purchase = await findValidPurchaseToken(token);
+  if (!purchase) return { error: INVALID_LINK };
+  if (purchase.email.toLowerCase() !== email.toLowerCase()) {
+    return { error: "Usa el mismo correo con el que hiciste la compra." };
   }
 
   const supabase = await createClient();
@@ -36,7 +50,9 @@ export async function register(
     email,
     password,
     options: {
-      data: { full_name: fullName, clinic_name: clinicName },
+      // purchase_token se usa en el primer login si Supabase pide confirmar el
+      // correo antes de dar sesión. No da privilegios: la RPC lo valida.
+      data: { full_name: fullName, clinic_name: clinicName, purchase_token: token },
       emailRedirectTo: `${process.env.NEXT_PUBLIC_APP_URL}/login`,
     },
   });
@@ -54,22 +70,9 @@ export async function register(
     redirect("/login?checkEmail=1");
   }
 
-  const baseSlug = slugify(clinicName) || "consultorio";
-  let slug = baseSlug;
-
-  for (let attempt = 0; attempt <= 5; attempt += 1) {
-    const { error: clinicError } = await supabase.rpc("create_clinic_and_assign_owner", {
-      p_commercial_name: clinicName,
-      p_slug: slug,
-    });
-
-    if (!clinicError) break;
-
-    if (attempt === 5) {
-      return { error: "No pudimos crear tu consultorio. Contacta a soporte." };
-    }
-
-    slug = `${baseSlug}-${attempt + 1}`;
+  const result = await createClinicWithPurchaseToken(supabase, clinicName, token);
+  if (!result.ok) {
+    return { error: result.reason === "token" ? INVALID_LINK : "No pudimos crear tu consultorio. Contacta a soporte." };
   }
 
   redirect("/onboarding/1");

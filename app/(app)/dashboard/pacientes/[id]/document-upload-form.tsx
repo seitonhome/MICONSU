@@ -64,7 +64,7 @@ export function DocumentUploadForm({
             <label htmlFor="file" className="text-xs text-muted-foreground">
               Subir documento
             </label>
-            <Input id="file" name="file" type="file" required />
+            <Input id="file" name="file" type="file" required accept=".pdf,.docx,.txt,image/png,image/jpeg,image/webp" />
           </div>
           <Button type="submit" variant="outline" disabled={isPending}>
             {isPending ? "Subiendo..." : "Subir"}

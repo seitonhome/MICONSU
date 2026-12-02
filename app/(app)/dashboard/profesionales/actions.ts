@@ -5,7 +5,7 @@ import { createClient } from "@/lib/supabase/server";
 import { requireRole } from "@/lib/auth/session";
 import { slugify } from "@/lib/utils/slugify";
 import { getClinicEntitlements } from "@/lib/modules";
-import { MAX_BRANDING_IMAGE_BYTES, formatMaxSize } from "@/lib/storage/limits";
+import { BRANDING_IMAGE_TYPES, MAX_BRANDING_IMAGE_BYTES, allowedExtension, formatMaxSize } from "@/lib/storage/limits";
 import type { PractitionerType } from "@/lib/auth/roles";
 
 export type ProfessionalActionState = { error?: string; success?: boolean };
@@ -22,7 +22,8 @@ async function uploadProfessionalPhoto(
   professionalId: string,
   file: File,
 ): Promise<string | undefined> {
-  const ext = file.name.split(".").pop() || "jpg";
+  const ext = allowedExtension(file, BRANDING_IMAGE_TYPES);
+  if (!ext) return undefined;
   const prefix = `professional-${professionalId}`;
 
   // Igual que en configuración de marca: sin esto, cada foto nueva deja huérfana
@@ -38,7 +39,7 @@ async function uploadProfessionalPhoto(
   const path = `${clinicId}/${prefix}-${Date.now()}.${ext}`;
   const { error } = await supabase.storage.from("branding").upload(path, file, {
     upsert: true,
-    contentType: file.type || undefined,
+    contentType: file.type,
   });
   if (error) return undefined;
   return supabase.storage.from("branding").getPublicUrl(path).data.publicUrl;
@@ -67,6 +68,9 @@ export async function createProfessional(
   if (!fields.full_name) return { error: "El nombre completo es obligatorio." };
   if (photoFile && photoFile.size > MAX_BRANDING_IMAGE_BYTES) {
     return { error: `La foto supera el tamaño máximo permitido (${formatMaxSize(MAX_BRANDING_IMAGE_BYTES)}).` };
+  }
+  if (photoFile && photoFile.size > 0 && !allowedExtension(photoFile, BRANDING_IMAGE_TYPES)) {
+    return { error: "Usa una imagen PNG, JPG o WebP." };
   }
 
   const entitlements = await getClinicEntitlements(clinicId);
@@ -123,6 +127,9 @@ export async function updateProfessional(
   if (!fields.full_name) return { error: "El nombre completo es obligatorio." };
   if (photoFile && photoFile.size > MAX_BRANDING_IMAGE_BYTES) {
     return { error: `La foto supera el tamaño máximo permitido (${formatMaxSize(MAX_BRANDING_IMAGE_BYTES)}).` };
+  }
+  if (photoFile && photoFile.size > 0 && !allowedExtension(photoFile, BRANDING_IMAGE_TYPES)) {
+    return { error: "Usa una imagen PNG, JPG o WebP." };
   }
 
   const photoUrl =

@@ -3,7 +3,7 @@
 import { revalidatePath } from "next/cache";
 import { createClient } from "@/lib/supabase/server";
 import { requireRole } from "@/lib/auth/session";
-import { MAX_RESOURCE_FILE_BYTES, formatMaxSize } from "@/lib/storage/limits";
+import { RESOURCE_FILE_TYPES, allowedExtension, storageObjectName, MAX_RESOURCE_FILE_BYTES, formatMaxSize } from "@/lib/storage/limits";
 
 export type ResourceActionState = { error?: string; success?: boolean };
 
@@ -34,8 +34,13 @@ export async function uploadResource(
     data: { user },
   } = await supabase.auth.getUser();
 
-  const path = `${clinicId}/resources/${Date.now()}-${file.name}`;
-  const { error: uploadError } = await supabase.storage.from("clinical-documents").upload(path, file);
+  const ext = allowedExtension(file, RESOURCE_FILE_TYPES);
+  if (!ext) return { error: "Formato no permitido. Usa PDF, Word, texto, imagen, audio (MP3, M4A, WAV) o video (MP4, MOV)." };
+
+  const path = `${clinicId}/resources/${storageObjectName(ext)}`;
+  const { error: uploadError } = await supabase.storage
+    .from("clinical-documents")
+    .upload(path, file, { contentType: file.type });
   if (uploadError) return { error: "No pudimos subir el archivo." };
 
   const { error } = await supabase.from("resource_library").insert({

@@ -4,7 +4,7 @@ import { revalidatePath } from "next/cache";
 import { createClient } from "@/lib/supabase/server";
 import { requireRole } from "@/lib/auth/session";
 import type { Database } from "@/lib/supabase/types";
-import { MAX_BRANDING_IMAGE_BYTES, formatMaxSize } from "@/lib/storage/limits";
+import { BRANDING_IMAGE_TYPES, MAX_BRANDING_IMAGE_BYTES, allowedExtension, formatMaxSize } from "@/lib/storage/limits";
 
 export type BrandingActionState = { error?: string; success?: boolean };
 
@@ -35,11 +35,15 @@ export async function updateClinicBranding(
     if (file && file.size > MAX_BRANDING_IMAGE_BYTES) {
       return { error: `${label} supera el tamaño máximo permitido (${formatMaxSize(MAX_BRANDING_IMAGE_BYTES)}).` };
     }
+    if (file && file.size > 0 && !allowedExtension(file, BRANDING_IMAGE_TYPES)) {
+      return { error: `${label} debe ser una imagen PNG, JPG o WebP.` };
+    }
   }
 
   async function uploadImage(file: File, prefix: string): Promise<string | undefined> {
     if (!file || file.size === 0) return undefined;
-    const ext = file.name.split(".").pop() || "png";
+    const ext = allowedExtension(file, BRANDING_IMAGE_TYPES);
+    if (!ext) return undefined;
 
     // Cada actualización de marca sube un archivo con nombre único (timestamp), así que
     // sin esto la imagen anterior de este tipo queda huérfana en el bucket para siempre.
@@ -54,7 +58,7 @@ export async function updateClinicBranding(
     const path = `${clinicId}/${prefix}-${Date.now()}.${ext}`;
     const { error: uploadError } = await supabase.storage.from("branding").upload(path, file, {
       upsert: true,
-      contentType: file.type || undefined,
+      contentType: file.type,
     });
     if (uploadError) return undefined;
     return supabase.storage.from("branding").getPublicUrl(path).data.publicUrl;

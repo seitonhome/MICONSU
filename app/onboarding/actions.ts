@@ -11,6 +11,7 @@ import { encryptCredentials } from "@/lib/payments/crypto";
 import { getClinicEntitlements } from "@/lib/modules";
 import type { PractitionerType } from "@/lib/auth/roles";
 import type { Database } from "@/lib/supabase/types";
+import { BRANDING_IMAGE_TYPES, MAX_BRANDING_IMAGE_BYTES, allowedExtension, formatMaxSize } from "@/lib/storage/limits";
 
 export type OnboardingActionState = { error?: string; success?: boolean };
 
@@ -65,11 +66,15 @@ export async function updateBranding(
   let logoUrl: string | undefined;
 
   if (logoFile && logoFile.size > 0) {
-    const ext = logoFile.name.split(".").pop() || "png";
+    const ext = allowedExtension(logoFile, BRANDING_IMAGE_TYPES);
+    if (!ext) return { error: "El logo debe ser una imagen PNG, JPG o WebP." };
+    if (logoFile.size > MAX_BRANDING_IMAGE_BYTES) {
+      return { error: `El logo supera el tamaño máximo permitido (${formatMaxSize(MAX_BRANDING_IMAGE_BYTES)}).` };
+    }
     const path = `${clinicId}/logo-${Date.now()}.${ext}`;
     const { error: uploadError } = await supabase.storage.from("branding").upload(path, logoFile, {
       upsert: true,
-      contentType: logoFile.type || undefined,
+      contentType: logoFile.type,
     });
     if (uploadError) return { error: "No pudimos subir el logo. Intenta con otra imagen." };
     logoUrl = supabase.storage.from("branding").getPublicUrl(path).data.publicUrl;

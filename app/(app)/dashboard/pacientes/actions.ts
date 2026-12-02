@@ -4,7 +4,7 @@ import { revalidatePath } from "next/cache";
 import { createClient } from "@/lib/supabase/server";
 import { requireRole } from "@/lib/auth/session";
 import { logAudit } from "@/lib/security/audit";
-import { MAX_PATIENT_DOCUMENT_BYTES, formatMaxSize } from "@/lib/storage/limits";
+import { PATIENT_DOCUMENT_TYPES, allowedExtension, storageObjectName, MAX_PATIENT_DOCUMENT_BYTES, formatMaxSize } from "@/lib/storage/limits";
 
 export type PatientActionState = { error?: string; success?: boolean };
 
@@ -126,8 +126,14 @@ export async function uploadPatientDocument(
     data: { user },
   } = await supabase.auth.getUser();
 
-  const path = `${clinicId}/${patientId}/${Date.now()}-${file.name}`;
-  const { error: uploadError } = await supabase.storage.from("clinical-documents").upload(path, file);
+  const ext = allowedExtension(file, PATIENT_DOCUMENT_TYPES);
+  if (!ext) return { error: "Formato no permitido. Usa PDF, Word, texto o una imagen PNG, JPG o WebP." };
+
+  // El nombre original solo se guarda como dato (file_name), nunca en la ruta.
+  const path = `${clinicId}/${patientId}/${storageObjectName(ext)}`;
+  const { error: uploadError } = await supabase.storage
+    .from("clinical-documents")
+    .upload(path, file, { contentType: file.type });
   if (uploadError) return { error: "No pudimos subir el archivo." };
 
   // file_url guarda solo la ruta del bucket privado; las URLs firmadas se

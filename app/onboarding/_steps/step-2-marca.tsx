@@ -39,7 +39,7 @@ export function Step2Marca({
               id="logo"
               name="logo"
               type="file"
-              accept="image/*"
+              accept="image/png,image/jpeg,image/webp"
               onChange={(e) => {
                 const file = e.target.files?.[0];
                 if (file) setPreview(URL.createObjectURL(file));

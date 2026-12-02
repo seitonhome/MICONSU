@@ -50,7 +50,7 @@ export function BrandingForm({
             id="logo"
             name="logo"
             type="file"
-            accept="image/*"
+            accept="image/png,image/jpeg,image/webp"
             onChange={(e) => {
               const file = e.target.files?.[0];
               if (file) setLogoPreview(URL.createObjectURL(file));
@@ -71,7 +71,7 @@ export function BrandingForm({
             id="cover_image"
             name="cover_image"
             type="file"
-            accept="image/*"
+            accept="image/png,image/jpeg,image/webp"
             onChange={(e) => {
               const file = e.target.files?.[0];
               if (file) setCoverPreview(URL.createObjectURL(file));
@@ -94,7 +94,7 @@ export function BrandingForm({
             id="professional_photo"
             name="professional_photo"
             type="file"
-            accept="image/*"
+            accept="image/png,image/jpeg,image/webp"
             onChange={(e) => {
               const file = e.target.files?.[0];
               if (file) setPhotoPreview(URL.createObjectURL(file));

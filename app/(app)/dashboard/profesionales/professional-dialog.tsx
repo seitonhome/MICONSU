@@ -76,7 +76,7 @@ export function ProfessionalDialog({
                     className="size-12 shrink-0 rounded-full object-cover"
                   />
                 )}
-                <Input id="photo" name="photo" type="file" accept="image/*" className="flex-1" />
+                <Input id="photo" name="photo" type="file" accept="image/png,image/jpeg,image/webp" className="flex-1" />
               </div>
               <p className="text-xs text-muted-foreground">Aparece en tu página pública y el flujo de reserva. Máx. 5 MB.</p>
             </div>

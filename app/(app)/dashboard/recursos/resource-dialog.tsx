@@ -75,7 +75,7 @@ export function ResourceDialog() {
           </div>
           <div className="space-y-2">
             <Label htmlFor="file">Archivo</Label>
-            <Input id="file" name="file" type="file" required />
+            <Input id="file" name="file" type="file" required accept=".pdf,.docx,.txt,image/png,image/jpeg,image/webp,audio/mpeg,audio/mp4,audio/x-m4a,audio/wav,video/mp4,video/quicktime" />
           </div>
           {state?.error && <p className="text-sm text-destructive">{state.error}</p>}
           <div className="flex justify-end border-t pt-4">

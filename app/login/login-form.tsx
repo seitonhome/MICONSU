@@ -6,6 +6,7 @@ import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
 import { PasswordInput } from "@/components/ui/password-input";
 import { Label } from "@/components/ui/label";
+import { TurnstileWidget } from "@/components/patterns/turnstile-widget";
 import { login, type AuthActionState } from "./actions";
 
 const initialState: AuthActionState = {};
@@ -23,7 +24,12 @@ export function LoginForm() {
         <Label htmlFor="password">Contraseña</Label>
         <PasswordInput id="password" name="password" required autoComplete="current-password" />
       </div>
-      {state?.error && <p className="text-sm text-destructive">{state.error}</p>}
+      <TurnstileWidget />
+      {state?.error && (
+        <p role="alert" className="text-sm text-destructive">
+          {state.error}
+        </p>
+      )}
       <Button type="submit" className="mt-1 h-10 w-full font-bold" disabled={isPending}>
         {isPending ? "Ingresando..." : "Ingresar"}
       </Button>

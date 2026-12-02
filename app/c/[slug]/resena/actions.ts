@@ -1,7 +1,7 @@
 "use server";
 
 import { createClient, createAdminClient } from "@/lib/supabase/server";
-import { checkRateLimit, getClientIp } from "@/lib/security/rate-limit";
+import { checkRateLimit, getClientIp, rateLimitMessage } from "@/lib/security/rate-limit";
 
 export type ReviewSubmitState = { error?: string; success?: boolean };
 
@@ -11,8 +11,8 @@ export async function submitPublicReview(
   formData: FormData,
 ): Promise<ReviewSubmitState> {
   const ip = await getClientIp();
-  const rateLimitOk = await checkRateLimit(`review:ip:${ip}`, { max: 5, windowSeconds: 3600 });
-  if (!rateLimitOk) return { error: "Demasiados intentos. Espera unos minutos antes de volver a intentar." };
+  const rate = await checkRateLimit(`review:ip:${ip}`, { max: 5, windowSeconds: 3600 });
+  if (rate !== "ok") return { error: rateLimitMessage(rate) };
 
   const rating = Number(formData.get("rating"));
   if (!rating || rating < 1 || rating > 5) return { error: "Selecciona una calificación de 1 a 5 estrellas." };
